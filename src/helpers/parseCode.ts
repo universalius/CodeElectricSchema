@@ -174,7 +174,7 @@ const parseAndSetPins = (
   type: ComponentType,
   components: ElecComponentDefinition[],
 ): boolean => {
-  if (type === ComponentType.IC) {
+  if ([ComponentType.IC, ComponentType.Box].includes(type)) {
     const idParts = idStr.split("-");
     if (idParts.length) {
       const [compId, pinId, position] = idParts;
