@@ -49,12 +49,14 @@ fields and break parsing.
 | Prefix | Type           | Rendered as | Default points (1 / 2) |
 |--------|----------------|-------------|------------------------|
 | `R`    | Resistor       | resistor    | left / right           |
+| `RT`   | Thermistor     | thermistor  | left / right           |
 | `C`    | Capacitor      | capacitor   | left / right           |
 | `Vcc`  | Power rail     | terminal    | left / right           |
 | `Gnd`  | Ground         | terminal    | left / right           |
 | `Switch` | Switch       | switch      | left / right           |
 | `Terminal` | Terminal  | terminal    | left / right           |
 | `D`    | Diode          | diode       | 1 = anode, 2 = cathode |
+| `F`    | Fuse           | fuse        | left / right           |
 | `PD`   | Photodiode (IR receiver) | photodiode | 1 = anode, 2 = cathode |
 | `LED`  | LED            | LED         | 1 = anode, 2 = cathode |
 | `M`    | Motor          | motor       | left / right           |
@@ -185,8 +187,8 @@ then **up 50 px**, then place `R1` at the end of that path.
 
 ### 4.3 Point numbering
 
-- Two-terminal components (`R`, `C`, `Vcc`, `Gnd`, `Switch`, `Terminal`, `D`,
-  `PD`, `LED`, `M`, `BT`): `1` = left, `2` = right.
+- Two-terminal components (`R`, `RT`, `C`, `Vcc`, `Gnd`, `Switch`, `Terminal`,
+  `D`, `F`, `PD`, `LED`, `M`, `BT`): `1` = left, `2` = right.
 - Junction `Dot`: `1` = left, `2` = top, `3` = right, `4` = bottom.
 - `IC`: use the **pin id** defined in the component block (numeric ids only —
   see §3).

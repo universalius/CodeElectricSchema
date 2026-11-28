@@ -1,10 +1,12 @@
 // R1 label-(t,l,r,b) orientation(hor/vert);
+// RT1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 // C1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 // Vcc1 label-(t,l,r,b);
 // Gnd1 label-(t,l,r,b);
 // Switch1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 // Terminal1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 // D1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
+// F1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 // PD1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 // LED1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 
@@ -38,12 +40,14 @@ export enum Orientation {
 
 export enum ComponentType {
   R = "Resistor",
+  RT = "Thermistor",
   C = "Capacitor",
   Vcc = "Vcc",
   Gnd = "Gnd",
   Switch = "Switch",
   Terminal = "Terminal",
   D = "Diode",
+  F = "Fuse",
   PD = "Photodiode",
   LED = "LED",
   MCU = "Microcontroller",

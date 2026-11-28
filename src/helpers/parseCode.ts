@@ -117,6 +117,8 @@ const parseComponentType = (typeStr: string): ComponentType => {
   switch (name) {
     case "R":
       return ComponentType.R;
+    case "RT":
+      return ComponentType.RT;
     case "C":
       return ComponentType.C;
     case "Vcc":
@@ -129,6 +131,8 @@ const parseComponentType = (typeStr: string): ComponentType => {
       return ComponentType.Terminal;
     case "D":
       return ComponentType.D;
+    case "F":
+      return ComponentType.F;
     case "PD":
       return ComponentType.PD;
     case "LED":

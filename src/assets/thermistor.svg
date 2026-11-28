@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -2 62 36" width="62" height="36">
+ <!-- European / IEC 60617 Standard Thermistor Symbol (3:1 Body Aspect Ratio) -->
+  <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="miter">
+    <!-- Thermistor Body (60px x 20px -> 3:1, vertically centered) -->
+    <rect x="0" y="6" width="60" height="20" fill="transparent" />
+    <!-- Diagonal Line with Horizontal Foot (IEC 60617 Non-linear Indicator) -->
+    <polyline points="0,33 15,33 60,-1" />
+  </g>
+</svg>

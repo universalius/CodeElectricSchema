@@ -6,7 +6,7 @@ Full reference: `LANGUAGE_GUIDE.md` (treat it as the source of truth).
 ```
 <ID> [<label>[-<pos>]] [<orientation>]
 ```
-- Prefix → type: `R` resistor, `C` capacitor, `D` diode, `LED` LED,
+- Prefix → type: `R` resistor, `RT` thermistor, `C` capacitor, `D` diode, `F` fuse, `LED` LED,
   `PD` photodiode, `Switch` switch, `Terminal` terminal, `Vcc` power rail,
   `Gnd` ground, `BT` battery, `M` motor, `Dot` junction, `IC` integrated circuit.
 - Label position codes: `t`/`l`/`r`/`b`/`i`.

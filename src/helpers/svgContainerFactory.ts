@@ -1,8 +1,10 @@
 import {
   TerminalSvgComponent,
   DiodeSvgComponent,
+  FuseSvgComponent,
   PhotodiodeSvgComponent,
   ResistorSvgComponent,
+  ThermistorSvgComponent,
   CapacitorSvgComponent,
   LedSvgComponent,
   SwitchSvgComponent,
@@ -32,11 +34,17 @@ export const createSvgContainer = (
     case ComponentType.D:
       container = new DiodeSvgComponent(component);
       break;
+    case ComponentType.F:
+      container = new FuseSvgComponent(component);
+      break;
     case ComponentType.PD:
       container = new PhotodiodeSvgComponent(component);
       break;
     case ComponentType.R:
       container = new ResistorSvgComponent(component);
+      break;
+    case ComponentType.RT:
+      container = new ThermistorSvgComponent(component);
       break;
     case ComponentType.C:
       container = new CapacitorSvgComponent(component);
