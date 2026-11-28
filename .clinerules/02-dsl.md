@@ -7,7 +7,7 @@ Full reference: `LANGUAGE_GUIDE.md` (treat it as the source of truth).
 <ID> [<label>[-<pos>]] [<orientation>]
 ```
 - Prefix → type: `R` resistor, `RT` thermistor, `C` capacitor, `D` diode, `F` fuse, `LED` LED,
-  `Qm` mosfet, `PD` photodiode, `Switch` switch, `Terminal` terminal, `Vcc` power rail,
+  `Qm` mosfet, `PD` photodiode, `Switch` switch, `Terminal` terminal, `Box` box, `Vcc` power rail,
   `Gnd` ground, `BT` battery, `M` motor, `Dot` junction, `IC` integrated circuit.
 - Label position codes: `t`/`l`/`r`/`b`/`i`.
 - Orientation: `hor`, `vert`, `rot-90`, `rot-180`, `rot-270`, `rot-360`.

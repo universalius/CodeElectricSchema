@@ -1,4 +1,5 @@
 import {
+  BoxSvgComponent,
   TerminalSvgComponent,
   DiodeSvgComponent,
   FuseSvgComponent,
@@ -61,6 +62,9 @@ export const createSvgContainer = (
       break;
     case ComponentType.Dot:
       container = new DotSvgComponent(component);
+      break;
+    case ComponentType.Box:
+      container = new BoxSvgComponent(component);
       break;
     case ComponentType.IC:
       container = new IntegratedCircuitSvgComponent(component);

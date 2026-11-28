@@ -1,4 +1,5 @@
 export { BaseSvgComponent } from "./BaseSvgComponent";
+export { BoxSvgComponent } from "./BoxSvgComponent";
 export { CapacitorSvgComponent } from "./CapacitorSvgComponent";
 export { DiodeSvgComponent } from "./DiodeSvgComponent";
 export { DotSvgComponent } from "./DotSvgComponent";

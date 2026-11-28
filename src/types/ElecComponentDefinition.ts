@@ -10,6 +10,7 @@
 // PD1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 // LED1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 // Qm1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
+// Box1 label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 
 //MCU label-(t,l,r,b) orientation(hor/vert, rot-90, rot-180, rot-270);
 //Pin1 label-(t,l,r,b);
@@ -54,6 +55,7 @@ export enum ComponentType {
   Qm = "Mosfet",
   MCU = "Microcontroller",
   Pin = "Pin",
+  Box = "Box",
   Dot = "Dot",
   IC = "IntegratedCircuit",
   Motor = "Motor",

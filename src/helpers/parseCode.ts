@@ -143,6 +143,8 @@ const parseComponentType = (typeStr: string): ComponentType => {
       return ComponentType.MCU;
     case "Pin":
       return ComponentType.Pin;
+    case "Box":
+      return ComponentType.Box;
     case "Dot":
       return ComponentType.Dot;
     case "IC":
