@@ -7,7 +7,7 @@ Full reference: `LANGUAGE_GUIDE.md` (treat it as the source of truth).
 <ID> [<label>[-<pos>]] [<orientation>]
 ```
 - Prefix → type: `R` resistor, `RT` thermistor, `C` capacitor, `D` diode, `F` fuse, `LED` LED,
-  `Qm` mosfet, `PD` photodiode, `Switch` switch, `Terminal` terminal, `Box` box, `Vcc` power rail,
+  `Qm` mosfet, `Qn` npn transistor, `PD` photodiode, `Switch` switch, `Terminal` terminal, `Box` box, `Vcc` power rail,
   `Gnd` ground, `BT` battery, `M` motor, `Dot` junction, `IC` integrated circuit.
 - Label position codes: `t`/`l`/`r`/`b`/`i`.
 - Orientation: `hor`, `vert`, `rot-90`, `rot-180`, `rot-270`, `rot-360`.
@@ -29,7 +29,7 @@ IC1-5-t 5;          # add pin: <ICid>-<pinId>-<position> <pinLabel>
 - Each direction may be followed by a pixel length (default 20 px).
 - Points: two-terminal parts use `1` (left) / `2` (right); `Dot` uses
   1=left, 2=top, 3=right, 4=bottom; `Qm` uses 1=gate, 2=drain, 3=source;
-  `IC` uses the pin id.
+  `Qn` uses 1=base, 2=collector, 3=emitter; `IC` uses the pin id.
 
 ## Blocks
 - A line starting with `--- <dir>` starts a new layout block; `<dir>` places the

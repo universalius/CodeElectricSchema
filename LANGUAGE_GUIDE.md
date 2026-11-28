@@ -60,6 +60,7 @@ fields and break parsing.
 | `PD`   | Photodiode (IR receiver) | photodiode | 1 = anode, 2 = cathode |
 | `LED`  | LED            | LED         | 1 = anode, 2 = cathode |
 | `Qm`   | MOSFET (N-channel enhancement) | mosfet | 1 = gate, 2 = drain, 3 = source |
+| `Qn`   | NPN transistor | npn transistor | 1 = base, 2 = collector, 3 = emitter |
 | `M`    | Motor          | motor       | left / right           |
 | `BT`   | Battery        | battery     | left / right           |
 | `Dot`  | Junction dot   | dot         | 1=left, 2=top, 3=right, 4=bottom |
@@ -193,6 +194,7 @@ then **up 50 px**, then place `R1` at the end of that path.
   `Box`, `D`, `F`, `PD`, `LED`, `M`, `BT`): `1` = left, `2` = right.
 - Junction `Dot`: `1` = left, `2` = top, `3` = right, `4` = bottom.
 - MOSFET `Qm`: `1` = gate, `2` = drain, `3` = source.
+- NPN transistor `Qn`: `1` = base, `2` = collector, `3` = emitter.
 - `IC`: use the **pin id** defined in the component block (numeric ids only —
   see §3).
 

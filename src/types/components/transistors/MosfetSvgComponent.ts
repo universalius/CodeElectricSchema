@@ -1,6 +1,6 @@
 import type { ElecComponentDefinition } from "../../ElecComponentDefinition";
 import type { Point } from "../../geometry";
-import svgString from "../../assets/mosfet.svg?raw";
+import svgString from "../../../assets/mosfet.svg?raw";
 import { BaseSvgComponent } from "../BaseSvgComponent";
 
 export class MosfetSvgComponent extends BaseSvgComponent {

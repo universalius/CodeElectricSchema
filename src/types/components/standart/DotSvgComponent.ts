@@ -1,6 +1,6 @@
 import type { ElecComponentDefinition } from "../../ElecComponentDefinition";
 import type { Point } from "../../geometry";
-import svgString from "../../assets/dot.svg?raw";
+import svgString from "../../../assets/dot.svg?raw";
 import { BaseSvgComponent } from "../BaseSvgComponent";
 
 export class DotSvgComponent extends BaseSvgComponent {

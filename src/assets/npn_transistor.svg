@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 46" width="46" height="46">
+  <!-- IEC / ANSI Standard NPN Bipolar Junction Transistor (46x46).
+       Terminals: base (left), collector (top), emitter (bottom). -->
+  <g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="miter">
+    <!-- Base region (vertical bar) -->
+    <line x1="14" y1="13" x2="14" y2="33" />
+    <!-- Base lead (left) -->
+    <line x1="0" y1="23" x2="14" y2="23" />
+    <!-- Collector lead (top) -->
+    <line x1="14" y1="13" x2="31" y2="2.5" />
+    <!-- Emitter lead (bottom) -->
+    <line x1="14" y1="33" x2="31" y2="43.5" />
+    <!-- Emitter arrow (NPN: points outward, away from the base) -->
+    <polyline points="25,39.8 18,39.6 21.7,33.7" />
+  </g>
+</svg>

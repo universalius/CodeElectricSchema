@@ -1,5 +1,5 @@
 import type { ElecComponentDefinition } from "../../ElecComponentDefinition";
-import svgString from "../../assets/battery.svg?raw";
+import svgString from "../../../assets/battery.svg?raw";
 import { BaseSvgComponent } from "../BaseSvgComponent";
 
 export class BatterySvgComponent extends BaseSvgComponent {
