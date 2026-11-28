@@ -4,6 +4,7 @@ export { DiodeSvgComponent } from "./DiodeSvgComponent";
 export { DotSvgComponent } from "./DotSvgComponent";
 export { FuseSvgComponent } from "./FuseSvgComponent";
 export { LedSvgComponent } from "./LedSvgComponent";
+export { MosfetSvgComponent } from "./MosfetSvgComponent";
 export { PhotodiodeSvgComponent } from "./PhotodiodeSvgComponent";
 export { ResistorSvgComponent } from "./ResistorSvgComponent";
 export { ThermistorSvgComponent } from "./ThermistorSvgComponent";

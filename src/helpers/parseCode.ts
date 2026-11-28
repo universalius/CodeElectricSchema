@@ -137,6 +137,8 @@ const parseComponentType = (typeStr: string): ComponentType => {
       return ComponentType.PD;
     case "LED":
       return ComponentType.LED;
+    case "Qm":
+      return ComponentType.Qm;
     case "MCU":
       return ComponentType.MCU;
     case "Pin":

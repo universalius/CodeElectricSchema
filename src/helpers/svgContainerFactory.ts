@@ -7,6 +7,7 @@ import {
   ThermistorSvgComponent,
   CapacitorSvgComponent,
   LedSvgComponent,
+  MosfetSvgComponent,
   SwitchSvgComponent,
   DotSvgComponent,
   IntegratedCircuitSvgComponent,
@@ -51,6 +52,9 @@ export const createSvgContainer = (
       break;
     case ComponentType.LED:
       container = new LedSvgComponent(component);
+      break;
+    case ComponentType.Qm:
+      container = new MosfetSvgComponent(component);
       break;
     case ComponentType.Switch:
       container = new SwitchSvgComponent(component);

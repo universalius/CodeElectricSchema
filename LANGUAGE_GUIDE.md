@@ -59,6 +59,7 @@ fields and break parsing.
 | `F`    | Fuse           | fuse        | left / right           |
 | `PD`   | Photodiode (IR receiver) | photodiode | 1 = anode, 2 = cathode |
 | `LED`  | LED            | LED         | 1 = anode, 2 = cathode |
+| `Qm`   | MOSFET (N-channel enhancement) | mosfet | 1 = gate, 2 = drain, 3 = source |
 | `M`    | Motor          | motor       | left / right           |
 | `BT`   | Battery        | battery     | left / right           |
 | `Dot`  | Junction dot   | dot         | 1=left, 2=top, 3=right, 4=bottom |
@@ -190,6 +191,7 @@ then **up 50 px**, then place `R1` at the end of that path.
 - Two-terminal components (`R`, `RT`, `C`, `Vcc`, `Gnd`, `Switch`, `Terminal`,
   `D`, `F`, `PD`, `LED`, `M`, `BT`): `1` = left, `2` = right.
 - Junction `Dot`: `1` = left, `2` = top, `3` = right, `4` = bottom.
+- MOSFET `Qm`: `1` = gate, `2` = drain, `3` = source.
 - `IC`: use the **pin id** defined in the component block (numeric ids only —
   see §3).
 

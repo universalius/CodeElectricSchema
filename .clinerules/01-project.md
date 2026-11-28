@@ -24,7 +24,7 @@ custom text-based DSL (domain-specific language).
 - The scheme has TWO separate inputs:
   - Components (definitions) — statements separated by `;`.
   - Connections (wires) — statements separated by `;` + newline.
-- A component's letter prefix determines its type (R, RT, C, D, F, LED, Switch,
-  BT, M, Dot, IC, …).
+- A component's letter prefix determines its type (R, RT, C, D, F, LED, Qm,
+  Switch, BT, M, Dot, IC, …).
 - Keep edits idiomatic to the existing code: `export const`/`export function`
   helpers, `type` imports, and `enum`-based domain values.
