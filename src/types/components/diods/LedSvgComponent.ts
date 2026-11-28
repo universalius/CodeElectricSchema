@@ -1,7 +1,7 @@
-import type { ElecComponentDefinition } from "../ElecComponentDefinition";
-import type { Point } from "../geometry";
+import type { ElecComponentDefinition } from "../../ElecComponentDefinition";
+import type { Point } from "../../geometry";
 import svgString from "../../assets/led.svg?raw";
-import { BaseSvgComponent } from "./BaseSvgComponent";
+import { BaseSvgComponent } from "../BaseSvgComponent";
 
 export class LedSvgComponent extends BaseSvgComponent {
   constructor(component: ElecComponentDefinition) {

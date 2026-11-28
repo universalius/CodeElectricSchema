@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 92" width="176" height="92">
+  <!-- AC Solid-State Relay (SSR) Schematic Symbol (2x Scale) -->
+  <g stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="miter">
+    <!-- Outer Housing Box -->
+    <rect x="24" y="2" width="128" height="88" />
+
+    <!-- Left Side: Control Input (Hollow LED) -->
+    <polyline points="4,18 48,18 48,32" />
+    <polygon points="34,32 62,32 48,56" />
+    <line x1="34" y1="56" x2="62" y2="56" />
+    <polyline points="48,56 48,74 4,74" />
+
+    <!-- Center: 3 Optical Isolation Arrows -->
+    <line x1="72" y1="36" x2="92" y2="36" />
+    <polyline points="87,32 92,36 87,40" />
+
+    <line x1="72" y1="46" x2="92" y2="46" />
+    <polyline points="87,42 92,46 87,50" />
+
+    <line x1="72" y1="56" x2="92" y2="56" />
+    <polyline points="87,52 92,56 87,60" />
+
+    <!-- Right Side: Load Circuit (TRIAC / Симістор) -->
+    <polyline points="172,18 122,18 122,30" />
+    <line x1="104" y1="30" x2="140" y2="30" />
+    <line x1="104" y1="62" x2="140" y2="62" />
+    <polyline points="122,62 122,74 172,74" />
+  </g>
+
+  <!-- Solid TRIAC Triangles with Crisp Diagonal Separation -->
+  <g fill="currentColor" stroke="none">
+    <polygon points="105,30 125,30 111,62" />
+    <polygon points="119,62 139,62 133,30" />
+  </g>
+</svg>

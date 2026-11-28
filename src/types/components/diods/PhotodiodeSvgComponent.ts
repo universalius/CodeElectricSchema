@@ -1,7 +1,7 @@
-import type { ElecComponentDefinition } from "../ElecComponentDefinition";
-import type { Point } from "../geometry";
+import type { ElecComponentDefinition } from "../../ElecComponentDefinition";
+import type { Point } from "../../geometry";
 import svgString from "../../assets/ik_receiver_diod.svg?raw";
-import { BaseSvgComponent } from "./BaseSvgComponent";
+import { BaseSvgComponent } from "../BaseSvgComponent";
 
 export class PhotodiodeSvgComponent extends BaseSvgComponent {
   constructor(component: ElecComponentDefinition) {
