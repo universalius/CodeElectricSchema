@@ -12,7 +12,7 @@ export class TransistorNpnSvgComponent extends BaseSvgComponent {
   // 1 = base (left), 2 = collector (top), 3 = emitter (bottom).
   override get points(): Record<string, Point> {
     return {
-      "1": { x: 0, y: 23 },
+      "1": { x: 1, y: 23 },
       "2": { x: 31, y: 2.5 },
       "3": { x: 31, y: 43.5 },
     };
