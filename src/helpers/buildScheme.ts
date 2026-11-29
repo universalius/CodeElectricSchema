@@ -91,7 +91,7 @@ export const buildSchemeSvg = (
   svgElement.setAttribute("width", "1000");
   svgElement.setAttribute("height", "600");
   svgElement.setAttribute("viewBox", "-75 -75 1000 600");
-  svgElement.setAttribute("style", "color: black; background-color: pink;");
+  svgElement.setAttribute("style", "color: black;");
   svgElement.setAttribute("xmlns", SVG_NS);
 
   let lastBlockBox: Box | null = null;

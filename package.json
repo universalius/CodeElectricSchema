@@ -11,7 +11,9 @@
   },
   "dependencies": {
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "svg-viewer": "link:../../source/repos/ThreeDSlicer/src/ThreeDSlicer/MainWebApp/packages/svg-viewer",
+    "transformation-matrix": "^2.16.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

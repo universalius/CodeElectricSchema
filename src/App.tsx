@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactElement } from "react";
 import "./App.css";
+import { SvgViewer1, TOOL_PAN } from "svg-viewer";
+import { renderSvgNode } from "./helpers/renderSvgNode";
 import { parseCode } from "./helpers/parseCode";
 import { buildSchemeSvg } from "./helpers/buildScheme";
 import {
@@ -51,6 +54,50 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [showCompIdInsteadLabel, setshowCompIdInsteadLabel] =
     useState<boolean>(false);
+
+  const schemeContainerRef = useRef<HTMLDivElement | null>(null);
+  const [viewportSize, setViewportSize] = useState({
+    width: 1000,
+    height: 800,
+  });
+
+  // useEffect(() => {
+  //   const element = schemeContainerRef.current;
+
+  //   if (!element) {
+  //     return;
+  //   }
+
+  //   const updateSize = () => {
+  //     const rect = element.getBoundingClientRect();
+  //     const width = Math.max(300, Math.round(rect.width));
+  //     const height = Math.max(250, Math.round(rect.height));
+
+  //     setViewportSize({ width, height });
+  //   };
+
+  //   updateSize();
+
+  //   const resizeObserver = new ResizeObserver(updateSize);
+  //   resizeObserver.observe(element);
+
+  //   return () => resizeObserver.disconnect();
+  // }, []);
+
+  const renderedSvg = useMemo(() => {
+    if (!svgMarkup) {
+      return null;
+    }
+
+    const parsed = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
+    const svgElement = parsed.documentElement;
+
+    if (!svgElement || svgElement.nodeName.toLowerCase() !== "svg") {
+      return null;
+    }
+
+    return renderSvgNode(svgElement);
+  }, [svgMarkup]);
 
   const renderScheme = (
     components: string,
@@ -115,10 +162,21 @@ function App() {
 
         {error && <p className="editor-error">{error}</p>}
 
-        <div
-          className="scheme"
-          dangerouslySetInnerHTML={{ __html: svgMarkup }}
-        />
+        <div className="scheme" ref={schemeContainerRef}>
+          {renderedSvg && (
+            <SvgViewer1
+              className=""
+              viewerWidth={viewportSize.width}
+              viewerHeight={viewportSize.height}
+              tool={TOOL_PAN}
+              svgElement={renderedSvg as ReactElement}
+              styles={{
+                backgroundColor: "#fff",
+                svgElement: { backgroundColor: "pink" },
+              }}
+            />
+          )}
+        </div>
       </div>
 
       <label className="editor-field editor-field-side">
