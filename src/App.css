@@ -224,6 +224,14 @@
   resize: vertical;
 }
 
+.editor-field .cm-editor {
+  font-family: monospace;
+  font-size: 13px;
+  text-align: left;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
 .editor-field button {
   padding: 8px 28px;
   font-size: 15px;
@@ -254,7 +262,7 @@
 }
 
 .editor-components {
-  max-width: 150px;
+  max-width: 200px;
 }
 
 .scheme {

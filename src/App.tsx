@@ -11,6 +11,16 @@ import {
   readStored,
   saveStored,
 } from "./helpers/storage";
+import CodeMirror, { type ViewUpdate } from "@uiw/react-codemirror";
+import {
+  elSchemeComponents,
+  elSchemeConnections,
+} from "./helpers/elSchemeLanguage";
+
+// Stable references so the editors don't reconfigure on every render.
+const EDITOR_BASIC_SETUP = { foldGutter: false, autocompletion: false };
+const COMPONENTS_EDITOR_EXTENSIONS = [elSchemeComponents];
+const CONNECTIONS_EDITOR_EXTENSIONS = [elSchemeConnections];
 
 const INITIAL_COMPONENTS = [
   "Vcc1 5V;",
@@ -61,28 +71,72 @@ function App() {
     height: 800,
   });
 
-  // useEffect(() => {
-  //   const element = schemeContainerRef.current;
+  // Captured selection from the two editors. These are the hook for the
+  // upcoming "select a line <-> highlight the element in the SVG" feature.
+  const selectedComponentIdRef = useRef<string | null>(null);
+  const selectedConnectionRef = useRef<{
+    from: string | null;
+    to: string | null;
+  }>({ from: null, to: null });
 
-  //   if (!element) {
-  //     return;
-  //   }
+  const handleComponentsSelection = (viewUpdate: ViewUpdate) => {
+    if (!viewUpdate.selectionSet) {
+      return;
+    }
 
-  //   const updateSize = () => {
-  //     const rect = element.getBoundingClientRect();
-  //     const width = Math.max(300, Math.round(rect.width));
-  //     const height = Math.max(250, Math.round(rect.height));
+    const line = viewUpdate.state.doc.lineAt(
+      viewUpdate.state.selection.main.head,
+    ).text;
+    // "IC1-5-t 5;" -> "IC1", "R1 R1;" -> "R1".
+    const componentId = line.trim().split(/\s|;/)[0]?.split("-")[0] ?? null;
 
-  //     setViewportSize({ width, height });
-  //   };
+    selectedComponentIdRef.current = componentId;
+    // TODO: highlight `componentId` in the rendered SVG (and reverse-sync later).
+  };
 
-  //   updateSize();
+  const handleConnectionsSelection = (viewUpdate: ViewUpdate) => {
+    if (!viewUpdate.selectionSet) {
+      return;
+    }
 
-  //   const resizeObserver = new ResizeObserver(updateSize);
-  //   resizeObserver.observe(element);
+    const line = viewUpdate.state.doc
+      .lineAt(viewUpdate.state.selection.main.head)
+      .text.trim();
+    if (!line || line.startsWith("---")) {
+      return;
+    }
 
-  //   return () => resizeObserver.disconnect();
-  // }, []);
+    // "Vcc1-2 > R1-1;" -> from "Vcc1", to "R1".
+    const parts = line.replace(/;$/, "").split(/\s+/).filter(Boolean);
+    const from = parts[0]?.split("-")[0] ?? null;
+    const to = parts[parts.length - 1]?.split("-")[0] ?? null;
+
+    selectedConnectionRef.current = { from, to };
+    // TODO: highlight the wire `from` -> `to` in the rendered SVG.
+  };
+
+  useEffect(() => {
+    const element = schemeContainerRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    // const updateSize = () => {
+    const rect = element.getBoundingClientRect();
+    const width = Math.max(300, Math.round(rect.width));
+    const height = Math.max(250, Math.round(rect.height));
+
+    setViewportSize({ width, height });
+    // };
+
+    // updateSize();
+
+    // const resizeObserver = new ResizeObserver(updateSize);
+    // resizeObserver.observe(element);
+
+    // return () => resizeObserver.disconnect();
+  }, []);
 
   const renderedSvg = useMemo(() => {
     if (!svgMarkup) {
@@ -134,15 +188,17 @@ function App() {
 
   return (
     <div className="editor-shell">
-      <label className="editor-field editor-field-side editor-components">
+      <div className="editor-field editor-field-side editor-components">
         <span>Components</span>
-        <textarea
+        <CodeMirror
           value={componentsText}
-          onChange={(e) => setComponentsText(e.target.value)}
-          rows={45}
-          spellCheck={false}
+          onChange={setComponentsText}
+          onUpdate={handleComponentsSelection}
+          extensions={COMPONENTS_EDITOR_EXTENSIONS}
+          height="850px"
+          basicSetup={EDITOR_BASIC_SETUP}
         />
-      </label>
+      </div>
 
       <div className="editor">
         <h1>Electrical Scheme Editor</h1>
@@ -179,18 +235,20 @@ function App() {
         </div>
       </div>
 
-      <label className="editor-field editor-field-side">
+      <div className="editor-field editor-field-side">
         <span>Connections</span>
         <button type="button" onClick={handleOk}>
           Apply
         </button>
-        <textarea
+        <CodeMirror
           value={connectionsText}
-          onChange={(e) => setConnectionsText(e.target.value)}
-          rows={40}
-          spellCheck={false}
+          onChange={setConnectionsText}
+          onUpdate={handleConnectionsSelection}
+          extensions={CONNECTIONS_EDITOR_EXTENSIONS}
+          height="800px"
+          basicSetup={EDITOR_BASIC_SETUP}
         />
-      </label>
+      </div>
     </div>
   );
 }
