@@ -16,11 +16,8 @@ import {
   elSchemeComponents,
   elSchemeConnections,
 } from "./helpers/elSchemeLanguage";
-
-// Stable references so the editors don't reconfigure on every render.
-const EDITOR_BASIC_SETUP = { foldGutter: false, autocompletion: false };
-const COMPONENTS_EDITOR_EXTENSIONS = [elSchemeComponents];
-const CONNECTIONS_EDITOR_EXTENSIONS = [elSchemeConnections];
+import { selectComponentConnections } from "./helpers/svgSelectionHelpers";
+import { ComponentsEditor, ConnectionsEditor } from "./components";
 
 const INITIAL_COMPONENTS = [
   "Vcc1 5V;",
@@ -80,40 +77,16 @@ function App() {
     to: string | null;
   }>({ from: null, to: null });
 
-  const handleComponentsSelection = (viewUpdate: ViewUpdate) => {
-    if (!viewUpdate.selectionSet) {
-      return;
-    }
-
-    const line = viewUpdate.state.doc.lineAt(
-      viewUpdate.state.selection.main.head,
-    ).text;
-    // "IC1-5-t 5;" -> "IC1", "R1 R1;" -> "R1".
-    const componentId = line.trim().split(/\s|;/)[0]?.split("-")[0] ?? null;
-
+  const handleComponentsSelection = (componentId: string) => {
     setSelectedComponentId(componentId);
     setSelectedConnection({ from: null, to: null });
   };
 
-  const handleConnectionsSelection = (viewUpdate: ViewUpdate) => {
-    if (!viewUpdate.selectionSet) {
-      return;
-    }
-
-    const line = viewUpdate.state.doc
-      .lineAt(viewUpdate.state.selection.main.head)
-      .text.trim();
-    if (!line || line.startsWith("---")) {
-      setSelectedConnection({ from: null, to: null });
-      return;
-    }
-
-    // "Vcc1-2 > R1-1;" -> from "Vcc1", to "R1".
-    const parts = line.replace(/;$/, "").split(/\s+/).filter(Boolean);
-    const from = parts[0]?.split("-")[0] ?? null;
-    const to = parts[parts.length - 1]?.split("-")[0] ?? null;
-
-    setSelectedConnection({ from, to });
+  const handleConnectionsSelection = (connection: {
+    from: string | null;
+    to: string | null;
+  }) => {
+    setSelectedConnection({ from: connection?.from, to: connection?.to });
     setSelectedComponentId(null);
   };
 
@@ -157,44 +130,11 @@ function App() {
 
   // Highlight the element(s) selected in the editors inside the rendered SVG.
   useEffect(() => {
-    const container = schemeContainerRef.current;
-    if (!container) {
-      return;
-    }
-
-    container
-      .querySelectorAll(
-        ".component-selected, .component-endpoint, .connection-selected",
-      )
-      .forEach((el) =>
-        el.classList.remove(
-          "component-selected",
-          "component-endpoint",
-          "connection-selected",
-        ),
-      );
-
-    if (selectedComponentId) {
-      container
-        .querySelectorAll(`[data-component-id="${selectedComponentId}"]`)
-        .forEach((el) => el.classList.add("component-selected"));
-      return;
-    }
-
-    const { from, to } = selectedConnection;
-    if (from && to) {
-      container
-        .querySelectorAll(
-          `[data-component-id="${from}"], [data-component-id="${to}"]`,
-        )
-        .forEach((el) => el.classList.add("component-endpoint"));
-
-      container
-        .querySelectorAll(
-          `[data-connection-from="${from}"][data-connection-to="${to}"]`,
-        )
-        .forEach((el) => el.classList.add("connection-selected"));
-    }
+    selectComponentConnections(
+      schemeContainerRef.current,
+      selectedComponentId,
+      selectedConnection,
+    );
   }, [selectedComponentId, selectedConnection, svgMarkup]);
 
   const renderScheme = (
@@ -232,18 +172,11 @@ function App() {
 
   return (
     <div className="editor-shell">
-      <div className="editor-field editor-field-side editor-components">
-        <span>Components</span>
-        <CodeMirror
-          value={componentsText}
-          onChange={setComponentsText}
-          onUpdate={handleComponentsSelection}
-          extensions={COMPONENTS_EDITOR_EXTENSIONS}
-          height="850px"
-          basicSetup={EDITOR_BASIC_SETUP}
-        />
-      </div>
-
+      <ComponentsEditor
+        componentsText={componentsText}
+        onComponentsSelection={handleComponentsSelection}
+        setComponentsText={setComponentsText}
+      />
       <div className="editor">
         <h1>Electrical Scheme Editor</h1>
 
@@ -279,20 +212,12 @@ function App() {
         </div>
       </div>
 
-      <div className="editor-field editor-field-side">
-        <span>Connections</span>
-        <button type="button" onClick={handleOk}>
-          Apply
-        </button>
-        <CodeMirror
-          value={connectionsText}
-          onChange={setConnectionsText}
-          onUpdate={handleConnectionsSelection}
-          extensions={CONNECTIONS_EDITOR_EXTENSIONS}
-          height="800px"
-          basicSetup={EDITOR_BASIC_SETUP}
-        />
-      </div>
+      <ConnectionsEditor
+        connectionsText={connectionsText}
+        onConnectionsSelection={handleConnectionsSelection}
+        onOkClick={handleOk}
+        setConnectionsText={setConnectionsText}
+      />
     </div>
   );
 }
