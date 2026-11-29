@@ -2,6 +2,7 @@ import {
   type ElecComponentDefinition,
   type Connection,
   type ConnectionsBlock,
+  type ConnectionPoint,
 } from "../types/ElecComponentDefinition";
 import { BaseSvgComponent, SVG_NS } from "../types/components/BaseSvgComponent";
 import type { Box, Point } from "../types/geometry";
@@ -27,9 +28,19 @@ export const buildScheme = ({
 }): {
   svgComponents: Array<BaseSvgComponent>;
   linesCoords: Array<Point[]>;
+  connectionLines: Array<{
+    from: ConnectionPoint;
+    to: ConnectionPoint;
+    linesCoords: Array<Point[]>;
+  }>;
 } => {
   const svgComponents: Array<BaseSvgComponent> = [];
   const linesCoords: Array<Point[]> = [];
+  const connectionLines: Array<{
+    from: ConnectionPoint;
+    to: ConnectionPoint;
+    linesCoords: Array<Point[]>;
+  }> = [];
 
   for (const connection of connections) {
     const { from, to, lines } = connection;
@@ -51,6 +62,7 @@ export const buildScheme = ({
     }
 
     const fromPoint = fromComponent.points[from.pointId];
+    const connectionSegments: Array<Point[]> = [];
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
 
@@ -62,8 +74,12 @@ export const buildScheme = ({
       }
 
       const point2 = getLineEndPoint(point1, line);
-      linesCoords.push([point1, point2]);
+      const segment: Point[] = [point1, point2];
+      linesCoords.push(segment);
+      connectionSegments.push(segment);
     }
+
+    connectionLines.push({ from, to, linesCoords: connectionSegments });
 
     if (!toComponent.currentPosition) {
       svgComponents.push(toComponent);
@@ -80,6 +96,7 @@ export const buildScheme = ({
   return {
     svgComponents,
     linesCoords,
+    connectionLines,
   };
 };
 
@@ -96,7 +113,7 @@ export const buildSchemeSvg = (
   const allBlockBoxes: Box[] = [];
 
   for (const connectionsBlock of connectionsBlocks) {
-    const { svgComponents, linesCoords } = buildScheme({
+    const { svgComponents, linesCoords, connectionLines } = buildScheme({
       components,
       connections: connectionsBlock.connections,
       showCompIdInsteadLabel: options.showCompIdInsteadLabel,
@@ -109,13 +126,28 @@ export const buildSchemeSvg = (
         "transform",
         `translate(${svgComponent.currentPosition.x}, ${svgComponent.currentPosition.y})`,
       );
+      baseSvg.setAttribute("data-component-id", svgComponent.compDefinition.id);
 
       componentGroup.appendChild(baseSvg);
     }
 
     const linesGroup = document.createElementNS(SVG_NS, "g");
-    for (const [point1, point2] of linesCoords) {
-      linesGroup.appendChild(createLine(point1, point2));
+    for (const connectionLine of connectionLines) {
+      const connectionGroup = document.createElementNS(SVG_NS, "g");
+      connectionGroup.setAttribute(
+        "data-connection-from",
+        connectionLine.from.componentId,
+      );
+      connectionGroup.setAttribute(
+        "data-connection-to",
+        connectionLine.to.componentId,
+      );
+
+      for (const [point1, point2] of connectionLine.linesCoords) {
+        connectionGroup.appendChild(createLine(point1, point2));
+      }
+
+      linesGroup.appendChild(connectionGroup);
     }
 
     const blockGroup = document.createElementNS(SVG_NS, "g");

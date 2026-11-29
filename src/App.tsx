@@ -71,10 +71,11 @@ function App() {
     height: 800,
   });
 
-  // Captured selection from the two editors. These are the hook for the
-  // upcoming "select a line <-> highlight the element in the SVG" feature.
-  const selectedComponentIdRef = useRef<string | null>(null);
-  const selectedConnectionRef = useRef<{
+  // Selection from the two editors, used to highlight elements in the SVG.
+  const [selectedComponentId, setSelectedComponentId] = useState<string | null>(
+    null,
+  );
+  const [selectedConnection, setSelectedConnection] = useState<{
     from: string | null;
     to: string | null;
   }>({ from: null, to: null });
@@ -90,8 +91,8 @@ function App() {
     // "IC1-5-t 5;" -> "IC1", "R1 R1;" -> "R1".
     const componentId = line.trim().split(/\s|;/)[0]?.split("-")[0] ?? null;
 
-    selectedComponentIdRef.current = componentId;
-    // TODO: highlight `componentId` in the rendered SVG (and reverse-sync later).
+    setSelectedComponentId(componentId);
+    setSelectedConnection({ from: null, to: null });
   };
 
   const handleConnectionsSelection = (viewUpdate: ViewUpdate) => {
@@ -103,6 +104,7 @@ function App() {
       .lineAt(viewUpdate.state.selection.main.head)
       .text.trim();
     if (!line || line.startsWith("---")) {
+      setSelectedConnection({ from: null, to: null });
       return;
     }
 
@@ -111,8 +113,8 @@ function App() {
     const from = parts[0]?.split("-")[0] ?? null;
     const to = parts[parts.length - 1]?.split("-")[0] ?? null;
 
-    selectedConnectionRef.current = { from, to };
-    // TODO: highlight the wire `from` -> `to` in the rendered SVG.
+    setSelectedConnection({ from, to });
+    setSelectedComponentId(null);
   };
 
   useEffect(() => {
@@ -152,6 +154,48 @@ function App() {
 
     return renderSvgNode(svgElement);
   }, [svgMarkup]);
+
+  // Highlight the element(s) selected in the editors inside the rendered SVG.
+  useEffect(() => {
+    const container = schemeContainerRef.current;
+    if (!container) {
+      return;
+    }
+
+    container
+      .querySelectorAll(
+        ".component-selected, .component-endpoint, .connection-selected",
+      )
+      .forEach((el) =>
+        el.classList.remove(
+          "component-selected",
+          "component-endpoint",
+          "connection-selected",
+        ),
+      );
+
+    if (selectedComponentId) {
+      container
+        .querySelectorAll(`[data-component-id="${selectedComponentId}"]`)
+        .forEach((el) => el.classList.add("component-selected"));
+      return;
+    }
+
+    const { from, to } = selectedConnection;
+    if (from && to) {
+      container
+        .querySelectorAll(
+          `[data-component-id="${from}"], [data-component-id="${to}"]`,
+        )
+        .forEach((el) => el.classList.add("component-endpoint"));
+
+      container
+        .querySelectorAll(
+          `[data-connection-from="${from}"][data-connection-to="${to}"]`,
+        )
+        .forEach((el) => el.classList.add("connection-selected"));
+    }
+  }, [selectedComponentId, selectedConnection, svgMarkup]);
 
   const renderScheme = (
     components: string,

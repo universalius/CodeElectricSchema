@@ -274,3 +274,35 @@
   padding: 0;
   overflow: hidden;
 }
+
+/* Editor <-> SVG selection highlighting. */
+.scheme .component-selected {
+  color: #d32f2f;
+}
+
+.scheme .component-selected text,
+.scheme .component-selected [fill="#000000"] {
+  fill: #d32f2f;
+}
+
+.scheme .component-selected [stroke="#000000"] {
+  stroke: #d32f2f;
+}
+
+.scheme .component-endpoint {
+  color: #ff9800;
+}
+
+.scheme .component-endpoint text,
+.scheme .component-endpoint [fill="#000000"] {
+  fill: #ff9800;
+}
+
+.scheme .component-endpoint [stroke="#000000"] {
+  stroke: #ff9800;
+}
+
+.scheme .connection-selected line {
+  stroke: #ff9800;
+  stroke-width: 3;
+}
