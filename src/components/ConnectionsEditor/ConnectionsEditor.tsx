@@ -44,14 +44,24 @@ export const ConnectionsEditor = ({
       <button type="button" onClick={onOkClick}>
         Apply
       </button>
-      <CodeMirror
-        value={connectionsText}
-        onChange={setConnectionsText}
-        onUpdate={handleConnectionsSelection}
-        extensions={CONNECTIONS_EDITOR_EXTENSIONS}
-        height="800px"
-        basicSetup={EDITOR_BASIC_SETUP}
-      />
+      <div className="connections-editor-row">
+        <button
+          type="button"
+          className="editor-apply-vertical"
+          onClick={onOkClick}
+          title="Apply"
+        >
+          Apply
+        </button>
+        <CodeMirror
+          value={connectionsText}
+          onChange={setConnectionsText}
+          onUpdate={handleConnectionsSelection}
+          extensions={CONNECTIONS_EDITOR_EXTENSIONS}
+          height="800px"
+          basicSetup={EDITOR_BASIC_SETUP}
+        />
+      </div>
     </div>
   );
 };

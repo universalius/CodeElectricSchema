@@ -66,7 +66,7 @@ export enum ComponentType {
 
 export type Pin = {
   id: string;
-  label: string;
+  label?: string;
   position: ComponentPosition;
 };
 
@@ -87,7 +87,7 @@ export enum ConnectionOrientation {
 
 export type ConnectionPoint = {
   componentId: string;
-  pointId: number;
+  pointId: string;
 };
 
 export type ConnectionLine = {

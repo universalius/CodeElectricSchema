@@ -152,11 +152,11 @@ export class BoxSvgComponent extends BaseSvgComponent {
 
         if (pin.label) {
           group.appendChild(this.createPinText(point, size, pin));
-
-          const pinLine = this.createPinLine(point, size, pin);
-          group.appendChild(pinLine.line);
-          group.appendChild(this.createPinNumber(pinLine.point, pin));
         }
+
+        const pinLine = this.createPinLine(point, size, pin);
+        group.appendChild(pinLine.line);
+        group.appendChild(this.createPinNumber(pinLine.point, pin));
       }
     }
 
@@ -224,6 +224,7 @@ export class BoxSvgComponent extends BaseSvgComponent {
       )
         ? `rotate(-90, ${pinTextPoint.x}, ${pinTextPoint.y})`
         : undefined,
+      fontSize: " 14px",
     });
 
     return pinText;
@@ -323,6 +324,7 @@ export class BoxSvgComponent extends BaseSvgComponent {
       dominantBaseline,
       textAnchor,
       transform: `translate(${shiftPoint.x}, ${shiftPoint.y})`,
+      fontSize: "12px",
     });
   }
 }

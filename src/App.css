@@ -238,6 +238,20 @@
   cursor: pointer;
 }
 
+.connections-editor-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.connections-editor-row .editor-apply-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  padding: 12px 10px;
+  align-self: stretch;
+  flex: 0 0 auto;
+}
+
 .editor-actions {
   display: flex;
   align-items: center;

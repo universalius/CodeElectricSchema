@@ -28,6 +28,7 @@ export const createText = (
     transform?: string;
     dominantBaseline?: string;
     textAnchor?: string;
+    fontSize?: string;
   },
 ): SVGTextElement => {
   const textElement = document.createElementNS(SVG_NS, "text");
@@ -41,13 +42,17 @@ export const createText = (
 
   textElement.textContent = text;
 
-  const { direction, transform } = options ?? {};
+  const { direction, transform, fontSize } = options ?? {};
   if (direction) {
     textElement.setAttribute("direction", direction);
   }
 
   if (transform) {
     textElement.setAttribute("transform", transform);
+  }
+
+  if (fontSize) {
+    textElement.setAttribute("font-size", fontSize);
   }
 
   return textElement;

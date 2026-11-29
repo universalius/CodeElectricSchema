@@ -33,8 +33,8 @@ export const parseCode = (
 export const parseComponents = (text: string): ElecComponentDefinition[] => {
   const lines = text
     .split(";")
-    .filter((line) => line.trim() !== "")
-    .map((line) => line.trim().replace(";", ""));
+    .map((line) => line.trim().replace(";", ""))
+    .filter((line) => line !== "" && !line.startsWith("//"));
 
   const components: ElecComponentDefinition[] = [];
 
@@ -63,8 +63,8 @@ export const parseComponents = (text: string): ElecComponentDefinition[] => {
 export const parseConnections = (text: string): ConnectionsBlock[] => {
   const textLines = text
     .split(";\n")
-    .filter((line) => line.trim() !== "")
-    .map((line) => line.trim().replace(";", ""));
+    .map((line) => line.trim().replace(";", ""))
+    .filter((line) => line !== "" && !line.startsWith("//"));
 
   const connectionsBlocks: Array<ConnectionsBlock> = [];
 
@@ -90,11 +90,11 @@ export const parseConnections = (text: string): ConnectionsBlock[] => {
     const connection: Connection = {
       from: {
         componentId: fromId,
-        pointId: parseInt(fromPoint),
+        pointId: fromPoint,
       },
       to: {
         componentId: toId,
-        pointId: parseInt(toPoint),
+        pointId: toPoint,
       },
       lines: parseConnectionLines(lineParts),
     };

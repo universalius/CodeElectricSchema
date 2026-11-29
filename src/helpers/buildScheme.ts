@@ -62,18 +62,27 @@ export const buildScheme = ({
     }
 
     const fromPoint = fromComponent.points[from.pointId];
+    const toPoint = toComponent.points[to.pointId];
     const connectionSegments: Array<Point[]> = [];
+    const lastLineIndex = lines.length - 1;
+
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
 
       let point1: Point;
+      let point2: Point;
       if (i === 0) {
         point1 = fromComponent.getPointCTM(fromPoint);
       } else {
         point1 = linesCoords[linesCoords.length - 1][1];
       }
 
-      const point2 = getLineEndPoint(point1, line);
+      if (lastLineIndex === i && toComponent.currentPosition) {
+        point2 = toComponent.getPointCTM(toPoint);
+      } else {
+        point2 = getLineEndPoint(point1, line);
+      }
+
       const segment: Point[] = [point1, point2];
       linesCoords.push(segment);
       connectionSegments.push(segment);
