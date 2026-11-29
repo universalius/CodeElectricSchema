@@ -11,6 +11,7 @@ import {
   getBlockTranslate,
   translateBox,
   getBlockBox,
+  calcViewbox,
 } from "./componentPositionHelpers";
 import { createSvgContainer } from "./svgContainerFactory";
 import { createLine } from "./svgElementsHelpers";
@@ -88,13 +89,11 @@ export const buildSchemeSvg = (
   options: { showCompIdInsteadLabel?: boolean } = {},
 ): SVGSVGElement => {
   const svgElement = document.createElementNS(SVG_NS, "svg");
-  svgElement.setAttribute("width", "1000");
-  svgElement.setAttribute("height", "600");
-  svgElement.setAttribute("viewBox", "-75 -75 1000 600");
   svgElement.setAttribute("style", "color: black;");
   svgElement.setAttribute("xmlns", SVG_NS);
 
   let lastBlockBox: Box | null = null;
+  const allBlockBoxes: Box[] = [];
 
   for (const connectionsBlock of connectionsBlocks) {
     const { svgComponents, linesCoords } = buildScheme({
@@ -140,9 +139,19 @@ export const buildSchemeSvg = (
       blockBoxInSvg = translateBox(blockBox, translate);
     }
 
+    allBlockBoxes.push(blockBoxInSvg);
     svgElement.appendChild(blockGroup);
     lastBlockBox = blockBoxInSvg;
   }
+
+  const {
+    point: { x, y },
+    size: { width, height },
+  } = calcViewbox(allBlockBoxes);
+
+  svgElement.setAttribute("width", width.toString());
+  svgElement.setAttribute("height", height.toString());
+  svgElement.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
 
   return svgElement;
 };

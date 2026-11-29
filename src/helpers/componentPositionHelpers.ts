@@ -3,7 +3,7 @@ import {
   ConnectionOrientation,
   type ConnectionLine,
 } from "../types/ElecComponentDefinition";
-import type { Box, Point } from "../types/geometry";
+import type { Box, Point, Size } from "../types/geometry";
 
 const BLOCK_SHIFT_PX = 20;
 const EXTRA_SHIFT_PX = 20;
@@ -72,6 +72,29 @@ export const translateBox = (box: Box, translate: Point): Box => ({
   },
   size: box.size,
 });
+
+export const getBoxesUnion = (boxes: Box[]): Box | null => {
+  if (boxes.length === 0) {
+    return null;
+  }
+
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+
+  for (const box of boxes) {
+    minX = Math.min(minX, box.topLeftCorner.x);
+    minY = Math.min(minY, box.topLeftCorner.y);
+    maxX = Math.max(maxX, box.topLeftCorner.x + box.size.width);
+    maxY = Math.max(maxY, box.topLeftCorner.y + box.size.height);
+  }
+
+  return {
+    topLeftCorner: { x: minX, y: minY },
+    size: { width: maxX - minX, height: maxY - minY },
+  };
+};
 
 export const getBlockTranslate = (
   lastBox: Box,
@@ -168,4 +191,23 @@ export const getLineEndPoint = (point1: Point, line: ConnectionLine): Point => {
   }
 
   throw new Error(`Unknown line orientation: ${line.orientation}`);
+};
+
+export const calcViewbox = (
+  blockBoxes: Box[],
+): {
+  point: Point;
+  size: Size;
+} => {
+  const contentBox = getBoxesUnion(blockBoxes);
+  const margin = 75;
+  const x = contentBox.topLeftCorner.x - margin;
+  const y = contentBox.topLeftCorner.y - margin;
+  const width = contentBox.size.width + margin * 2;
+  const height = contentBox.size.height + margin * 2;
+
+  return {
+    point: { x, y },
+    size: { width, height },
+  };
 };
