@@ -1,3 +1,5 @@
+import { forwardRef } from "react";
+
 import {
   autocompletion,
   CompletionContext,
@@ -5,24 +7,25 @@ import {
 } from "@codemirror/autocomplete";
 import { elSchemeConnections } from "../../helpers/elSchemeLanguage";
 import { EDITOR_BASIC_SETUP } from "../constants";
-import CodeMirror, { type ViewUpdate } from "@uiw/react-codemirror";
+import CodeMirror, {
+  type ReactCodeMirrorRef,
+  type ViewUpdate,
+} from "@uiw/react-codemirror";
 
 const CONNECTIONS_EDITOR_EXTENSIONS = [elSchemeConnections];
 
-export const ConnectionsEditor = ({
-  connectionsText,
-  setConnectionsText,
-  onConnectionsSelection,
-  onOkClick,
-}: {
-  connectionsText: string;
-  setConnectionsText: (text: string) => void;
-  onConnectionsSelection: (connection: {
-    from: string | null;
-    to: string | null;
-  }) => void;
-  onOkClick: () => void;
-}) => {
+export const ConnectionsEditor = forwardRef<
+  ReactCodeMirrorRef,
+  {
+    connectionsText: string;
+    setConnectionsText: (text: string) => void;
+    onConnectionsSelection: (connection: {
+      from: string | null;
+      to: string | null;
+    }) => void;
+    onOkClick: () => void;
+  }
+>(({ connectionsText, setConnectionsText, onConnectionsSelection, onOkClick }, ref) => {
   const handleConnectionsSelection = (viewUpdate: ViewUpdate) => {
     if (!viewUpdate.selectionSet) {
       return;
@@ -107,6 +110,7 @@ export const ConnectionsEditor = ({
           Apply
         </button>
         <CodeMirror
+          ref={ref}
           value={connectionsText}
           onChange={setConnectionsText}
           onUpdate={handleConnectionsSelection}
@@ -122,5 +126,8 @@ export const ConnectionsEditor = ({
         />
       </div>
     </div>
-  );
-};
+    );
+  },
+);
+
+ConnectionsEditor.displayName = "ConnectionsEditor";

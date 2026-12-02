@@ -109,14 +109,27 @@ export const buildScheme = ({
   };
 };
 
-export const buildSchemeSvg = (
+export type SchemeSelectionIndex = {
+  components: Record<string, { x: number; y: number }>;
+  connections: Array<{
+    key: string;
+    from: string;
+    fromPoint: string;
+    to: string;
+    toPoint: string;
+  }>;
+};
+
+export const buildSchemeResult = (
   components: ElecComponentDefinition[],
   connectionsBlocks: ConnectionsBlock[],
   options: { showCompIdInsteadLabel?: boolean } = {},
-): SVGSVGElement => {
+): { svgElement: SVGSVGElement; index: SchemeSelectionIndex } => {
   const svgElement = document.createElementNS(SVG_NS, "svg");
   svgElement.setAttribute("style", "color: black;");
   svgElement.setAttribute("xmlns", SVG_NS);
+
+  const index: SchemeSelectionIndex = { components: {}, connections: [] };
 
   let lastBlockBox: Box | null = null;
   const allBlockBoxes: Box[] = [];
@@ -137,6 +150,39 @@ export const buildSchemeSvg = (
       );
       baseSvg.setAttribute("data-component-id", svgComponent.compDefinition.id);
 
+      const corners = [
+        { x: 0, y: 0 },
+        { x: svgComponent.size.width, y: 0 },
+        { x: 0, y: svgComponent.size.height },
+        { x: svgComponent.size.width, y: svgComponent.size.height },
+      ].map((corner) => svgComponent.transformLocalPoint(corner));
+      const hitPad = 4;
+
+      const hitRect = document.createElementNS(SVG_NS, "rect");
+      hitRect.setAttribute("x", String(Math.min(...corners.map((c) => c.x)) - hitPad));
+      hitRect.setAttribute("y", String(Math.min(...corners.map((c) => c.y)) - hitPad));
+      hitRect.setAttribute(
+        "width",
+        String(
+          Math.max(...corners.map((c) => c.x)) -
+            Math.min(...corners.map((c) => c.x)) +
+            hitPad * 2,
+        ),
+      );
+      hitRect.setAttribute(
+        "height",
+        String(
+          Math.max(...corners.map((c) => c.y)) -
+            Math.min(...corners.map((c) => c.y)) +
+            hitPad * 2,
+        ),
+      );
+      hitRect.setAttribute("fill", "transparent");
+      hitRect.setAttribute("stroke", "none");
+      hitRect.setAttribute("pointer-events", "all");
+
+      baseSvg.insertBefore(hitRect, baseSvg.firstChild);
+
       componentGroup.appendChild(baseSvg);
     }
 
@@ -151,12 +197,60 @@ export const buildSchemeSvg = (
         "data-connection-to",
         connectionLine.to.componentId,
       );
+      connectionGroup.setAttribute(
+        "data-connection-from-point",
+        connectionLine.from.pointId,
+      );
+      connectionGroup.setAttribute(
+        "data-connection-to-point",
+        connectionLine.to.pointId,
+      );
+
+      const connectionKey = `${connectionLine.from.componentId}-${connectionLine.from.pointId}:${connectionLine.to.componentId}-${connectionLine.to.pointId}`;
+      connectionGroup.setAttribute("data-connection-key", connectionKey);
+
+      const points = connectionLine.linesCoords.flat();
+      if (points.length > 0) {
+        const hitPad = 6;
+        const hitRect = document.createElementNS(SVG_NS, "rect");
+        hitRect.setAttribute("x", String(Math.min(...points.map((p) => p.x)) - hitPad));
+        hitRect.setAttribute("y", String(Math.min(...points.map((p) => p.y)) - hitPad));
+        hitRect.setAttribute(
+          "width",
+          String(
+            Math.max(...points.map((p) => p.x)) -
+              Math.min(...points.map((p) => p.x)) +
+              hitPad * 2,
+          ),
+        );
+        hitRect.setAttribute(
+          "height",
+          String(
+            Math.max(...points.map((p) => p.y)) -
+              Math.min(...points.map((p) => p.y)) +
+              hitPad * 2,
+          ),
+        );
+        hitRect.setAttribute("fill", "transparent");
+        hitRect.setAttribute("stroke", "none");
+        hitRect.setAttribute("pointer-events", "all");
+
+        connectionGroup.insertBefore(hitRect, connectionGroup.firstChild);
+      }
 
       for (const [point1, point2] of connectionLine.linesCoords) {
         connectionGroup.appendChild(createLine(point1, point2));
       }
 
       linesGroup.appendChild(connectionGroup);
+
+      index.connections.push({
+        key: connectionKey,
+        from: connectionLine.from.componentId,
+        fromPoint: connectionLine.from.pointId,
+        to: connectionLine.to.componentId,
+        toPoint: connectionLine.to.pointId,
+      });
     }
 
     const blockGroup = document.createElementNS(SVG_NS, "g");
@@ -165,19 +259,31 @@ export const buildSchemeSvg = (
 
     const blockBox = getBlockBox(svgComponents, linesCoords);
     let blockBoxInSvg = blockBox;
+    let blockTranslate = { x: 0, y: 0 };
 
     const lastGroup = svgElement.lastElementChild;
     if (lastGroup && lastBlockBox && connectionsBlock.position) {
-      const translate = getBlockTranslate(
+      blockTranslate = getBlockTranslate(
         lastBlockBox,
         blockBox,
         connectionsBlock.position,
       );
       blockGroup.setAttribute(
         "transform",
-        `translate(${translate.x}, ${translate.y})`,
+        `translate(${blockTranslate.x}, ${blockTranslate.y})`,
       );
-      blockBoxInSvg = translateBox(blockBox, translate);
+      blockBoxInSvg = translateBox(blockBox, blockTranslate);
+    }
+
+    for (const svgComponent of svgComponents) {
+      const localCenter = svgComponent.transformLocalPoint({
+        x: svgComponent.size.width / 2,
+        y: svgComponent.size.height / 2,
+      });
+      index.components[svgComponent.compDefinition.id] = {
+        x: blockTranslate.x + svgComponent.currentPosition.x + localCenter.x,
+        y: blockTranslate.y + svgComponent.currentPosition.y + localCenter.y,
+      };
     }
 
     allBlockBoxes.push(blockBoxInSvg);
@@ -194,5 +300,12 @@ export const buildSchemeSvg = (
   svgElement.setAttribute("height", height.toString());
   svgElement.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
 
-  return svgElement;
+  return { svgElement, index };
 };
+
+export const buildSchemeSvg = (
+  components: ElecComponentDefinition[],
+  connectionsBlocks: ConnectionsBlock[],
+  options: { showCompIdInsteadLabel?: boolean } = {},
+): SVGSVGElement =>
+  buildSchemeResult(components, connectionsBlocks, options).svgElement;

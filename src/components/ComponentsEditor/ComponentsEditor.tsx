@@ -1,3 +1,5 @@
+import { forwardRef } from "react";
+
 import {
   CompletionContext,
   type CompletionResult,
@@ -5,17 +7,19 @@ import {
 } from "@codemirror/autocomplete";
 import { incrementNumbers } from "../../helpers/parseCode";
 import { COMPONENTS_EDITOR_EXTENSIONS, EDITOR_BASIC_SETUP } from "../constants";
-import CodeMirror, { type ViewUpdate } from "@uiw/react-codemirror";
+import CodeMirror, {
+  type ReactCodeMirrorRef,
+  type ViewUpdate,
+} from "@uiw/react-codemirror";
 
-export const ComponentsEditor = ({
-  componentsText,
-  setComponentsText,
-  onComponentsSelection,
-}: {
-  componentsText: string;
-  setComponentsText: (text: string) => void;
-  onComponentsSelection: (id: string) => void;
-}) => {
+export const ComponentsEditor = forwardRef<
+  ReactCodeMirrorRef,
+  {
+    componentsText: string;
+    setComponentsText: (text: string) => void;
+    onComponentsSelection: (id: string) => void;
+  }
+>(({ componentsText, setComponentsText, onComponentsSelection }, ref) => {
   const handleComponentsSelection = (viewUpdate: ViewUpdate) => {
     if (!viewUpdate.selectionSet) {
       return;
@@ -89,6 +93,7 @@ export const ComponentsEditor = ({
     <div className="editor-field editor-field-side editor-components">
       <span>Components</span>
       <CodeMirror
+        ref={ref}
         value={componentsText}
         onChange={setComponentsText}
         onUpdate={handleComponentsSelection}
@@ -103,5 +108,8 @@ export const ComponentsEditor = ({
         basicSetup={EDITOR_BASIC_SETUP}
       />
     </div>
-  );
-};
+    );
+  },
+);
+
+ComponentsEditor.displayName = "ComponentsEditor";

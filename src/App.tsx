@@ -1,22 +1,33 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import "./App.css";
-import { SvgViewer1, TOOL_PAN } from "svg-viewer";
+import {
+  SvgViewer1,
+  TOOL_PAN,
+  type SvgElementClickInfo,
+  type SvgViewerHandle,
+} from "svg-viewer";
 import { renderSvgNode } from "./helpers/renderSvgNode";
 import { parseCode } from "./helpers/parseCode";
-import { buildSchemeSvg } from "./helpers/buildScheme";
+import {
+  buildSchemeResult,
+  type SchemeSelectionIndex,
+} from "./helpers/buildScheme";
 import {
   COMPONENTS_STORAGE_KEY,
   CONNECTIONS_STORAGE_KEY,
   readStored,
   saveStored,
 } from "./helpers/storage";
-import CodeMirror, { type ViewUpdate } from "@uiw/react-codemirror";
 import {
-  elSchemeComponents,
-  elSchemeConnections,
-} from "./helpers/elSchemeLanguage";
+  EditorView,
+  type ReactCodeMirrorRef,
+} from "@uiw/react-codemirror";
 import { selectComponentConnections } from "./helpers/svgSelectionHelpers";
+import {
+  findComponentLine,
+  findConnectionLine,
+} from "./helpers/codeSelectionHelpers";
 import { ComponentsEditor, ConnectionsEditor } from "./components";
 
 const INITIAL_COMPONENTS = [
@@ -44,18 +55,34 @@ function buildDownloadFileName(): string {
   return `scheme-${date}-${time}.txt`;
 }
 
-function buildSvgMarkup(
+function buildSchemeModel(
   componentsText: string,
   connectionsText: string,
   showCompIdInsteadLabel: boolean,
-): string {
+): { markup: string; index: SchemeSelectionIndex } {
   const { components, connectionsBlocks } = parseCode(
     componentsText,
     connectionsText,
   );
-  return buildSchemeSvg(components, connectionsBlocks, {
+  const { svgElement, index } = buildSchemeResult(components, connectionsBlocks, {
     showCompIdInsteadLabel,
-  }).outerHTML;
+  });
+  return { markup: svgElement.outerHTML, index };
+}
+
+function selectLine(
+  view: EditorView | null | undefined,
+  line: number | null,
+): void {
+  if (!view || !line || line < 1) {
+    return;
+  }
+
+  const docLine = view.state.doc.line(line);
+  view.dispatch({
+    selection: { anchor: docLine.from, head: docLine.to },
+    effects: EditorView.scrollIntoView(docLine.from, { y: "center" }),
+  });
 }
 
 function App() {
@@ -71,10 +98,16 @@ function App() {
     useState<boolean>(false);
 
   const schemeContainerRef = useRef<HTMLDivElement | null>(null);
+  const viewerRef = useRef<SvgViewerHandle | null>(null);
+  const componentsEditorRef = useRef<ReactCodeMirrorRef>(null);
+  const connectionsEditorRef = useRef<ReactCodeMirrorRef>(null);
+  const svgSelectedComponentRef = useRef<string | null>(null);
   const [viewportSize, setViewportSize] = useState({
     width: 1000,
     height: 800,
   });
+  const [selectionIndex, setSelectionIndex] =
+    useState<SchemeSelectionIndex | null>(null);
 
   // Selection from the two editors, used to highlight elements in the SVG.
   const [selectedComponentId, setSelectedComponentId] = useState<string | null>(
@@ -88,6 +121,18 @@ function App() {
   const handleComponentsSelection = (componentId: string) => {
     setSelectedComponentId(componentId);
     setSelectedConnection({ from: null, to: null });
+
+    // A selection that was just triggered by an SVG click should not recenter
+    // the viewer. Only selections made directly in the editor center.
+    if (svgSelectedComponentRef.current === componentId) {
+      svgSelectedComponentRef.current = null;
+      return;
+    }
+
+    const center = selectionIndex?.components[componentId];
+    if (center) {
+      viewerRef.current?.centerOn(center);
+    }
   };
 
   const handleConnectionsSelection = (connection: {
@@ -96,6 +141,44 @@ function App() {
   }) => {
     setSelectedConnection({ from: connection?.from, to: connection?.to });
     setSelectedComponentId(null);
+  };
+
+  const handleElementClick = (info: SvgElementClickInfo | null) => {
+    if (!info) {
+      setSelectedComponentId(null);
+      setSelectedConnection({ from: null, to: null });
+      return;
+    }
+
+    if (info.componentId) {
+      setSelectedComponentId(info.componentId);
+      setSelectedConnection({ from: null, to: null });
+
+      const line = findComponentLine(componentsText, info.componentId);
+      if (line && componentsEditorRef.current?.view) {
+        svgSelectedComponentRef.current = info.componentId;
+        selectLine(componentsEditorRef.current.view, line);
+      }
+      return;
+    }
+
+    if (
+      info.connectionFrom &&
+      info.connectionTo &&
+      info.connectionFromPoint &&
+      info.connectionToPoint
+    ) {
+      setSelectedComponentId(null);
+      setSelectedConnection({ from: info.connectionFrom, to: info.connectionTo });
+
+      const line = findConnectionLine(connectionsText, {
+        from: info.connectionFrom,
+        fromPoint: info.connectionFromPoint,
+        to: info.connectionTo,
+        toPoint: info.connectionToPoint,
+      });
+      selectLine(connectionsEditorRef.current?.view, line);
+    }
   };
 
   useEffect(() => {
@@ -151,12 +234,17 @@ function App() {
     showCompIdInsteadLabel: boolean,
   ) => {
     try {
-      setSvgMarkup(
-        buildSvgMarkup(components, connections, showCompIdInsteadLabel),
+      const { markup, index } = buildSchemeModel(
+        components,
+        connections,
+        showCompIdInsteadLabel,
       );
+      setSvgMarkup(markup);
+      setSelectionIndex(index);
       setError(null);
     } catch (e) {
       setSvgMarkup("");
+      setSelectionIndex(null);
       setError(e instanceof Error ? e.message : String(e));
     }
   };
@@ -214,6 +302,7 @@ function App() {
   return (
     <div className="editor-shell">
       <ComponentsEditor
+        ref={componentsEditorRef}
         componentsText={componentsText}
         onComponentsSelection={handleComponentsSelection}
         setComponentsText={setComponentsText}
@@ -242,11 +331,14 @@ function App() {
         <div className="scheme" ref={schemeContainerRef}>
           {renderedSvg && (
             <SvgViewer1
+              ref={viewerRef}
               className=""
               viewerWidth={viewportSize.width}
               viewerHeight={viewportSize.height}
               tool={TOOL_PAN}
               svgElement={renderedSvg as ReactElement}
+              enableSelection
+              onElementClick={handleElementClick}
               styles={{
                 backgroundColor: "#fff",
                 svgElement: { backgroundColor: "pink" },
@@ -257,6 +349,7 @@ function App() {
       </div>
 
       <ConnectionsEditor
+        ref={connectionsEditorRef}
         connectionsText={connectionsText}
         onConnectionsSelection={handleConnectionsSelection}
         onOkClick={handleOk}
