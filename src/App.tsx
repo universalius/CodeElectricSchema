@@ -36,6 +36,14 @@ const INITIAL_CONNECTIONS = [
   "LED1-2 > Switch1-1;",
 ].join("\n");
 
+function buildDownloadFileName(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const time = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+  return `scheme-${date}-${time}.txt`;
+}
+
 function buildSvgMarkup(
   componentsText: string,
   connectionsText: string,
@@ -165,9 +173,42 @@ function App() {
     renderScheme(componentsText, connectionsText, showCompIdInsteadLabel);
   };
 
+  // Apply on Ctrl+S / Cmd+S.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        handleOk();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleOk]);
+
   const handleshowCompIdInsteadLabelChange = (checked: boolean) => {
     setshowCompIdInsteadLabel(checked);
     renderScheme(componentsText, connectionsText, checked);
+  };
+
+  const handleDownload = () => {
+    const content = [
+      "Components:",
+      componentsText.trimEnd(),
+      "",
+      "Connections:",
+      connectionsText.trimEnd(),
+    ].join("\n");
+
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = buildDownloadFileName();
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -191,6 +232,9 @@ function App() {
             />
             Show component ids
           </label>
+          <button type="button" onClick={handleDownload}>
+            Download
+          </button>
         </div>
 
         {error && <p className="editor-error">{error}</p>}

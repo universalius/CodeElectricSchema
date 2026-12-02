@@ -261,3 +261,11 @@ const getBlockPosition = (text: string): ConnectionOrientation => {
 
   return undefined;
 };
+
+/**
+ * Increments every number found in a string by one and recombines it.
+ * E.g., "R1 R1;" => "R2 R2;", "Switch1" => "Switch2"
+ */
+export const incrementNumbers = (input: string): string => {
+  return input.replace(/\d+/g, (match) => String(parseInt(match, 10) + 1));
+};

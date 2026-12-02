@@ -1,3 +1,8 @@
+import {
+  autocompletion,
+  CompletionContext,
+  type CompletionResult,
+} from "@codemirror/autocomplete";
 import { elSchemeConnections } from "../../helpers/elSchemeLanguage";
 import { EDITOR_BASIC_SETUP } from "../constants";
 import CodeMirror, { type ViewUpdate } from "@uiw/react-codemirror";
@@ -38,6 +43,54 @@ export const ConnectionsEditor = ({
     onConnectionsSelection({ from, to });
   };
 
+  function customCompletionSource(
+    context: CompletionContext,
+  ): CompletionResult | null {
+    // Check text before the cursor
+    const word = context.matchBefore(/[\w>-]*/);
+    if (!word || (word.from === word.to && !context.explicit)) {
+      return null;
+    }
+
+    // Example: If user typed "IC1-", suggest positions or pin IDs
+    const currentLine = context.state.doc.lineAt(context.pos);
+    const prevLine =
+      currentLine.number > 1
+        ? context.state.doc.line(currentLine.number - 1)
+        : null;
+
+    const lineText = currentLine.text.slice(0, context.pos).trim();
+
+    const prevLineText = prevLine?.text.trim() ?? "";
+    if (prevLineText && !lineText) {
+      const parts = prevLineText.split(" ");
+      const lastPart = parts[parts.length - 1];
+      const [id] = lastPart.split("-");
+
+      return {
+        from: context.pos,
+        options: [
+          {
+            label: `${id}-`,
+            type: "variable",
+          },
+        ],
+      };
+    }
+
+    console.log("lineText1", word, currentLine, context);
+
+    return undefined;
+    // {
+    //   from: word.from,
+    //   options: [
+    //     { label: "R", type: "keyword", apply: "R1 R1;" },
+    //     { label: "C", type: "keyword", apply: "C1 C1;" },
+    //     { label: "LED", type: "keyword", apply: "LED1 LED1;" },
+    //   ],
+    // };
+  }
+
   return (
     <div className="editor-field editor-field-side">
       <span>Connections</span>
@@ -57,7 +110,13 @@ export const ConnectionsEditor = ({
           value={connectionsText}
           onChange={setConnectionsText}
           onUpdate={handleConnectionsSelection}
-          extensions={CONNECTIONS_EDITOR_EXTENSIONS}
+          extensions={[
+            CONNECTIONS_EDITOR_EXTENSIONS,
+            autocompletion({
+              override: [customCompletionSource],
+              activateOnTyping: true,
+            }),
+          ]}
           height="800px"
           basicSetup={EDITOR_BASIC_SETUP}
         />
