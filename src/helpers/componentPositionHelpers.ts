@@ -147,17 +147,18 @@ export const getBlockTranslate = (
 
 /**
  * Compute the translate for a component's group so that its terminal
- * `groupPoint` (in local coordinates) lands exactly on `target` (root SVG coords).
+ * `groupPoint` (expressed in the component's `points` coordinate space) lands
+ * exactly on `target` (root SVG coords).
  */
 export function moveComponentToPoint(
   component: BaseSvgComponent,
   groupPoint: Point,
   target: Point,
 ): Point {
-  // terminal position in root coords = position + transformLocalPoint(groupPoint)
-  // so: position = target - transformLocalPoint(groupPoint)
-  const local = component.transformLocalPoint(groupPoint);
-  return { x: target.x - local.x, y: target.y - local.y };
+  // terminal position in root coords = position + toOrientedPoint(groupPoint)
+  // so: position = target - toOrientedPoint(groupPoint)
+  const oriented = component.toOrientedPoint(groupPoint);
+  return { x: target.x - oriented.x, y: target.y - oriented.y };
 }
 
 export const getLineEndPoint = (point1: Point, line: ConnectionLine): Point => {

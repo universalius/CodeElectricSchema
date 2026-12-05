@@ -107,14 +107,27 @@ export class BaseSvgComponent {
     return { x: rx + ox, y: ry + oy };
   }
 
-  getPointCTM(localPoint: Point): Point {
-    const transformed = this.transformLocalPoint(localPoint);
+  getPointCTM(point: Point): Point {
+    const transformed = this.toOrientedPoint(point);
 
     // 3) scheme position (the translate set on the component's group)
     return {
       x: transformed.x + (this.currentPosition?.x ?? 0),
       y: transformed.y + (this.currentPosition?.y ?? 0),
     };
+  }
+
+  /**
+   * Converts a point from this component's `points` coordinate space to its
+   * orientation-adjusted coordinates (without the scheme position translate).
+   *
+   * By default `points` are expressed in local (unrotated) SVG coordinates, so
+   * this applies the same rotation/translation as `transformLocalPoint`.
+   * Components whose `points` getter already returns orientation-adjusted
+   * coordinates override this to return the point unchanged.
+   */
+  toOrientedPoint(point: Point): Point {
+    return this.transformLocalPoint(point);
   }
 
   private getRotation(orientation: Orientation): number {

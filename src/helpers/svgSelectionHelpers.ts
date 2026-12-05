@@ -1,6 +1,6 @@
 import { SVG_NS } from "../types/components/BaseSvgComponent";
 import type { Point, Size } from "../types/geometry";
-import { createLine, createRect, createText } from "./svgElementsHelpers";
+import { createRect, createText } from "./svgElementsHelpers";
 
 export const selectComponentConnections = (
   container: HTMLDivElement,
