@@ -297,16 +297,16 @@
 
 /* Editor <-> SVG selection highlighting. */
 .scheme .component-selected {
-  color: #d32f2f;
+  color: blue;
 }
 
 .scheme .component-selected text,
 .scheme .component-selected [fill="#000000"] {
-  fill: #d32f2f;
+  fill: blue;
 }
 
 .scheme .component-selected [stroke="#000000"] {
-  stroke: #d32f2f;
+  stroke: blue;
 }
 
 .scheme .component-endpoint {

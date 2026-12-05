@@ -332,7 +332,7 @@ function App() {
             Show component ids
           </label>
           <button type="button" onClick={handleDownload}>
-            Download
+            Download code
           </button>
         </div>
 

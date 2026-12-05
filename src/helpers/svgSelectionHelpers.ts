@@ -1,3 +1,4 @@
+import { SVG_NS } from "../types/components/BaseSvgComponent";
 import type { Point, Size } from "../types/geometry";
 import { createLine, createRect, createText } from "./svgElementsHelpers";
 
@@ -74,6 +75,12 @@ export const showFixForNotOrtogonalConnectionLines = (
         height: getLineLength(lastLine, "y"),
       };
 
+      const existingGroup = container.querySelector<SVGRectElement>(
+        `[data-not-ortogonal-connection="true"]`,
+      );
+      if (existingGroup) {
+        existingGroup.remove();
+      }
       if (!areLinesPerpendicular(size1, size2)) {
         const line1Coords = getLineCoordinates(beforeLastLine);
         const line2Coords = getLineCoordinates(lastLine);
@@ -83,6 +90,15 @@ export const showFixForNotOrtogonalConnectionLines = (
         const point = { x: minX, y: minY };
         const horSize = Math.abs(size2.width);
         const vertSize = Math.abs(size2.height);
+
+        const notOrtogonalConnectionGroup = document.createElementNS(
+          SVG_NS,
+          "g",
+        );
+        notOrtogonalConnectionGroup.setAttribute(
+          "data-not-ortogonal-connection",
+          "true",
+        );
 
         const rect = createRect(point, {
           width: horSize,
@@ -119,10 +135,13 @@ export const showFixForNotOrtogonalConnectionLines = (
         );
         vertText.setAttribute("fill", "red");
 
-        const parent = beforeLastLine.parentElement;
-        parent?.insertBefore(rect, beforeLastLine);
-        parent?.insertBefore(horText, beforeLastLine);
-        parent?.insertBefore(vertText, beforeLastLine);
+        notOrtogonalConnectionGroup.appendChild(rect);
+        notOrtogonalConnectionGroup.appendChild(horText);
+        notOrtogonalConnectionGroup.appendChild(vertText);
+        beforeLastLine.parentElement?.insertBefore(
+          notOrtogonalConnectionGroup,
+          beforeLastLine,
+        );
       }
     }
   }
