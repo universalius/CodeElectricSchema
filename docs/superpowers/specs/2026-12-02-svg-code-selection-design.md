@@ -61,7 +61,7 @@ with a small id↔line mapping and CodeMirror refs.
 - `src/helpers/buildScheme.ts`:
   - Connection groups now also carry `data-connection-from-point`,
     `data-connection-to-point`, and `data-connection-key`.
-  - Added `buildSchemeResult(...)` returning `{ svgElement, index }` where
+  - Added `buildSchemeSvg(...)` returning `{ svgElement, index }` where
     `index` maps component id → center (scheme coords) and lists each
     connection's endpoints. `buildSchemeSvg` is now a thin wrapper.
 - `src/helpers/codeSelectionHelpers.ts` (new): `findComponentLine` and

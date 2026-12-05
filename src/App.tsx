@@ -10,7 +10,7 @@ import {
 import { renderSvgNode } from "./helpers/renderSvgNode";
 import { parseCode } from "./helpers/parseCode";
 import {
-  buildSchemeResult,
+  buildSchemeSvg,
   type SchemeSelectionIndex,
 } from "./helpers/buildScheme";
 import {
@@ -19,11 +19,11 @@ import {
   readStored,
   saveStored,
 } from "./helpers/storage";
+import { EditorView, type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import {
-  EditorView,
-  type ReactCodeMirrorRef,
-} from "@uiw/react-codemirror";
-import { selectComponentConnections } from "./helpers/svgSelectionHelpers";
+  selectComponentConnections,
+  showFixForNotOrtogonalConnectionLines,
+} from "./helpers/svgSelectionHelpers";
 import {
   findComponentLine,
   findConnectionLine,
@@ -64,7 +64,7 @@ function buildSchemeModel(
     componentsText,
     connectionsText,
   );
-  const { svgElement, index } = buildSchemeResult(components, connectionsBlocks, {
+  const { svgElement, index } = buildSchemeSvg(components, connectionsBlocks, {
     showCompIdInsteadLabel,
   });
   return { markup: svgElement.outerHTML, index };
@@ -169,7 +169,10 @@ function App() {
       info.connectionToPoint
     ) {
       setSelectedComponentId(null);
-      setSelectedConnection({ from: info.connectionFrom, to: info.connectionTo });
+      setSelectedConnection({
+        from: info.connectionFrom,
+        to: info.connectionTo,
+      });
 
       const line = findConnectionLine(connectionsText, {
         from: info.connectionFrom,
@@ -226,6 +229,13 @@ function App() {
       selectedComponentId,
       selectedConnection,
     );
+
+    if (selectedConnection) {
+      showFixForNotOrtogonalConnectionLines(
+        schemeContainerRef.current,
+        selectedConnection,
+      );
+    }
   }, [selectedComponentId, selectedConnection, svgMarkup]);
 
   const renderScheme = (

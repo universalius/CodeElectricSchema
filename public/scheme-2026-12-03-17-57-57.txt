@@ -1,0 +1,370 @@
+Components:
+Vcc1 220V;
+Gnd1 N-l;
+Gnd2 GND;
+Gnd3 GND;
+Gnd4 GND;
+Gnd5 GND;
+Gnd6 GND;
+Gnd7 GND;
+Gnd8 GND-b vert;
+Gnd9 GND;
+
+Box1 PSU;
+Box1-1-l L;
+Box1-2-l N;
+Box1-3-r 24V;
+Box1-4-r GND;
+
+IC1 ESP32S3-t;
+
+IC1-3V-l 3V;
+IC1-EN-l EN;
+IC1-4-l 4;
+IC1-5-l 5;
+IC1-6-l 6;
+IC1-7-l 7;
+IC1-15-l 15;
+IC1-16-l 16;
+IC1-17-l TX1;
+IC1-18-l RX1;
+IC1-8-l 8;
+IC1-3-l 3;
+IC1-46-l 46;
+IC1-9-l 9;
+IC1-10-l 10;
+IC1-11-l 11;
+IC1-12-l 12;
+IC1-13-l 13;
+IC1-14-l 14;
+IC1-5V-l 5V;
+
+IC1-43-r TX;
+IC1-44-r RX;
+IC1-1-r ;
+IC1-2-r ;
+IC1-42-r ;
+IC1-41-r ;
+IC1-40-r ;
+IC1-39-r ;
+IC1-38-r ;
+IC1-37-r ;
+IC1-36-r ;
+IC1-35-r ;
+IC1-0-r ;
+IC1-45-r ;
+IC1-48-r ;
+IC1-47-r ;
+IC1-21-r ;
+IC1-20-r ;
+IC1-19-r ;
+IC1-GND-r ;
+
+D1 D1;
+
+F1 F1;
+
+R1 R1;
+R2 R2;
+R3 R3;
+
+R4 R4;
+R5 R5;
+R6 R6;
+R9 R9;
+
+R7 R7-r vert;
+R8 R8-l vert;
+
+RT1 RT1;
+RT2 RT2;
+RT3 RT3;
+
+C1 C1;
+C2 C2;
+C3 C3;
+
+Switch1 Kx;
+Switch2 Ky;
+Switch3 Kz;
+Switch4 Kfil;
+
+Box2 BUCK;
+Box2-1-l 24V;
+Box2-2-l GND;
+Box2-3-r 5V;
+Box2-4-r GND;
+
+Box3 CRTouch;
+Box3-1-l 5V;
+Box3-2-l GND;
+Box3-3-l PWM;
+Box3-4-l OUT;
+
+IC2 tmc2209-i;
+IC2-EN-l;
+IC2-MS1-l;
+IC2-MS2-l;
+IC2-RX-l;
+IC2-TX-l;
+IC2-CLK-l;
+IC2-STEP-l;
+IC2-DIR-l;
+
+IC2-VM-r;
+IC2-GND-r;
+IC2-A2-r;
+IC2-A1-r;
+IC2-B1-r;
+IC2-B2-r;
+IC2-VDD-r;
+IC2-GND-r;
+
+IC3 tmc2209;
+IC3-EN-l;
+IC3-MS1-l;
+IC3-MS2-l;
+IC3-RX-l;
+IC3-TX-l;
+IC3-CLK-l;
+IC3-STEP-l;
+IC3-DIR-l;
+  
+IC3-VM-r;
+IC3-GND-r;
+IC3-A2-r;
+IC3-A1-r;
+IC3-B1-r;
+IC3-B2-r;
+IC3-VDD-r;
+IC3-GND-r;
+
+IC4 tmc2209;
+IC4-EN-l;
+IC4-MS1-l;
+IC4-MS2-l;
+IC4-RX-l;
+IC4-TX-l;
+IC4-CLK-l;
+IC4-STEP-l;
+IC4-DIR-l;
+  
+IC4-VM-r;
+IC4-GND-r;
+IC4-A2-r;
+IC4-A1-r;
+IC4-B1-r;
+IC4-B2-r;
+IC4-VDD-r;
+IC4-GND-r;
+
+IC5 tmc2209;
+IC5-EN-l;
+IC5-MS1-l;
+IC5-MS2-l;
+IC5-RX-l;
+IC5-TX-l;
+IC5-CLK-l;
+IC5-STEP-l;
+IC5-DIR-l;
+  
+IC5-VM-r;
+IC5-GND-r;
+IC5-A2-r;
+IC5-A1-r;
+IC5-B1-r;
+IC5-B2-r;
+IC5-VDD-r;
+IC5-GND-r;
+
+IC6 tmc2209;
+IC6-EN-l;
+IC6-MS1-l;
+IC6-MS2-l;
+IC6-RX-l;
+IC6-TX-l;
+IC6-CLK-l;
+IC6-STEP-l;
+IC6-DIR-l;
+  
+IC6-VM-r;
+IC6-GND-r;
+IC6-A2-r;
+IC6-A1-r;
+IC6-B1-r;
+IC6-B2-r;
+IC6-VDD-r;
+IC6-GND-r;
+
+Dot1;
+Dot2;
+Dot3;
+Dot4;
+Dot5;
+Dot6;
+Dot7;
+Dot8;
+Dot9;
+Dot10;
+Dot11;
+Dot12;
+Dot13;
+Dot14;
+Dot15;
+Dot16;
+Dot17;
+Dot18;
+Dot19;
+Dot20;
+Dot21;
+Dot22;
+Dot23;
+Dot24;
+Dot25;
+Dot26;
+Dot27;
+Dot28;
+Dot29;
+Dot30;
+Dot31;
+Dot32;
+Dot33;
+Dot34;
+Dot35;
+Dot36;
+Dot37;
+
+Connections:
+Vcc1-2 > 40 Box1-1;
+Box1-2 < 40 Gnd1-2 ;
+Box1-3 > 40 Dot6-1;
+Dot6-3 > 40 D1-1;
+
+
+//Box1-4 > 40 Box2-2;
+//Box2-2 < 40 Box1-4;
+D1-2 > 30 F1-1;
+F1-2 > 30 Box2-1;
+
+Box2-3 > 300 v 400 Dot31-2;
+Dot31-3 > 160 IC1-5V;
+
+IC1-15 < 1300 v 250 > 140 IC2-DIR;
+IC2-STEP < 120 ^ 210 > IC1-16;
+
+IC1-11 < 865 v 250 > 100 IC3-DIR;
+IC3-STEP < 80 ^ 210 > IC1-12;
+
+IC1-13 < 520 v 250 > 100 IC4-DIR;
+IC4-STEP < 80 ^ 210 > IC1-14;
+
+IC1-21 > 40 v 250 > 180 IC5-DIR;
+IC5-STEP < 160 ^ 450 > IC1-41;
+
+IC1-44 > 80 v 250 > 140 IC6-DIR;
+IC6-STEP < 120 ^ 250 > IC1-43;
+
+IC2-TX < 100 ^ 150 > 350 Dot1-1;
+Dot1-4 v 325 > IC3-TX;
+Dot1-3 > 335 Dot2-1;
+Dot2-4 v 365 > IC4-TX;
+Dot2-3 > 340 Dot8-1;
+Dot8-3 > IC1-17;
+Dot8-4 v 345 > 460 Dot9-1;
+Dot9-3 >  IC5-TX;
+Dot9-2 ^ 295 > IC6-TX;
+
+IC2-RX < 80 ^ 110 > 350 Dot3-1;
+Dot3-4 v 285 > IC3-RX;
+Dot3-3 > 335 Dot4-1;
+Dot4-4 v 325 > IC4-RX;
+Dot4-3 > 340 Dot10-1;
+Dot10-3 > IC1-18;
+Dot10-4 v 305 > 420 Dot11-1;
+Dot11-3 > IC5-RX;
+Dot11-2 ^ 295 > IC6-RX;
+
+IC2-VM > 90 ^ 130 > 345 Dot5-1;
+Dot5-4 v 305 < IC3-VM;
+Dot5-2 ^ Dot6-4;
+Dot5-3 > 350 Dot7-1;
+Dot7-4 v 345 < IC4-VM;
+Dot7-2 ^ 140 > 720 v 170 Dot12-2;
+Dot12-1 < IC6-VM;
+Dot12-4 v 295 < IC5-VM;
+
+IC2-EN < 60 ^ 30 > 390 Dot35-1;
+Dot35-4 v 205 > IC3-EN;
+Dot35-3 > 340 Dot36-1;
+Dot36-4 v 245 > IC4-EN;
+Dot36-3 > 240 v 230 > 500 Dot37-1;
+Dot37-3 > IC5-EN;
+Dot37-2 ^ 295 > IC6-EN;
+
+IC1-3V < 25 ^ 120 Dot15-4;
+Dot15-2 ^ 40 Dot16-4;
+Dot16-2 ^ 40 Dot20-4;
+Dot20-3 > R1-1;
+R1-2 > Dot17-1;
+Dot17-3 > Switch1-1;
+Switch1-2 > Gnd2-1;
+Dot17-4 v 110 < 170 v 170 > IC1-5;
+
+Dot16-3 > R2-1;
+R2-2 > 35 Dot18-1;
+Dot18-3 > Switch2-1;
+Switch2-2 > Gnd3-1;
+Dot18-4 v 80 < 170 v 170 > IC1-6;
+
+Dot15-3 > R3-1;
+R3-2 > 50 Dot19-1;
+Dot19-3 > Switch3-1;
+Switch3-2 > Gnd4-1;
+Dot19-4 v 45 < 170 v 175 > IC1-7;
+
+Dot20-2 ^ 45 Dot33-4;
+Dot33-3 > 290 Dot21-1;
+
+Dot33-2 ^ > R9-1;
+R9-2 > 35 Dot34-1;
+Dot34-3 > Switch4-1;
+Switch4-2 > Gnd9-1;
+Dot34-4 ^ 40 < 195 v 540 > IC1-8;
+
+Dot21-2 ^ 120 > R4-1;
+R4-2 > 25 Dot28-1;
+Dot28-3 > RT1-1;
+RT1-2 > Dot29-1;
+Dot29-3 > Gnd7-1;
+Dot28-4 v 50 Dot30-2;
+Dot30-3 > 50 C1-1;
+C1-2 > 47 ^ Dot29-4;
+Dot28-4 v 340 < 425 v 100 > IC1-4;
+
+Dot21-3 > R5-1;
+R5-2 > 40 Dot22-1;
+Dot22-3 > RT2-1;
+RT2-2 > Dot23-1;
+Dot23-3 > Gnd5-1;
+Dot22-4 v 50 Dot24-2;
+Dot24-3 > 50 C2-1;
+C2-2 > 47 ^ Dot23-4;
+Dot24-4 v 255 < IC1-1;
+
+Dot21-4 v 120 > R6-1;
+R6-2 > 60 Dot25-1;
+Dot25-3 > RT3-1;
+RT3-2 > Dot26-1;
+Dot26-3 > Gnd6-1;
+Dot25-4 v 50 Dot27-2;
+Dot27-3 > 50 C3-1;
+C3-2 > 47 ^ Dot26-4;
+Dot25-4 v 210 < IC1-2;
+
+Dot31-4 v 170 > 80 Box3-1;
+Box3-3 < 25 ^ 315 > IC1-10;
+Box3-4 < 25 v R7-1;
+R7-2 v Dot32-2;
+Dot32-4 v R8-1;
+R8-2 v Gnd8-1;
+Dot32-1 < ^ 460 > IC1-9;
