@@ -295,18 +295,58 @@
   overflow: hidden;
 }
 
+.scheme svg [fill="currentColor"] {
+  fill: #000000;
+}
+
+/* Default: every shape in the scheme draws with a black stroke. */
+.scheme svg :is(line, rect, path, polygon, polyline, circle, ellipse) {
+  stroke: #000000;
+}
+
+/* Keep the invisible click-target helpers invisible. */
+.scheme svg [stroke="transparent"] {
+  stroke: transparent;
+}
+
+.scheme svg [stroke="none"] {
+  stroke: none;
+}
+
+/* Keep the background grid subtle so it is not confused with wires. */
+.scheme svg [stroke="#e0e0e0"] {
+  stroke: #e0e0e0;
+}
+
+/* Connection wires keep their green stroke (overriding the default black). */
+.scheme svg [data-connection-key] [stroke="green"] {
+  stroke: green;
+}
+
+/* Keep the "not orthogonal" helper indicator red. */
+.scheme svg [data-not-ortogonal-connection="true"] [stroke="red"] {
+  stroke: red;
+}
+
 /* Editor <-> SVG selection highlighting. */
 .scheme .component-selected {
   color: blue;
 }
 
 .scheme .component-selected text,
-.scheme .component-selected [fill="#000000"] {
+.scheme .component-selected [fill="currentColor"] {
   fill: blue;
 }
 
-.scheme .component-selected [stroke="#000000"] {
+.scheme
+  .component-selected
+  :is(line, rect, path, polygon, polyline, circle, ellipse) {
   stroke: blue;
+}
+
+.scheme .component-selected [stroke="none"],
+.scheme .component-selected [stroke="transparent"] {
+  stroke: none;
 }
 
 .scheme .component-endpoint {
@@ -314,15 +354,22 @@
 }
 
 .scheme .component-endpoint text,
-.scheme .component-endpoint [fill="#000000"] {
+.scheme .component-endpoint [fill="currentColor"] {
   fill: #ff9800;
 }
 
-.scheme .component-endpoint [stroke="#000000"] {
+.scheme
+  .component-endpoint
+  :is(line, rect, path, polygon, polyline, circle, ellipse) {
   stroke: #ff9800;
 }
 
-.scheme .connection-selected line {
+.scheme .component-endpoint [stroke="none"],
+.scheme .component-endpoint [stroke="transparent"] {
+  stroke: none;
+}
+
+.scheme .connection-selected[data-connection-key] [stroke="green"] {
   stroke: #ff9800;
   stroke-width: 3;
 }
