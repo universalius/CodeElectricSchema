@@ -230,7 +230,7 @@ export class BaseSvgComponent {
             label.position,
           )
             ? "middle"
-            : undefined,
+            : "start",
       },
     );
 

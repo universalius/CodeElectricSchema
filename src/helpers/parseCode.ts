@@ -161,7 +161,14 @@ const parseComponentType = (typeStr: string): ComponentType => {
 };
 
 const parseLabel = (labelStr: string): Label => {
-  const [name, position] = labelStr.trim().split("-");
+  const label = labelStr?.trim();
+  if (label === "-") {
+    return {
+      name: "-",
+    };
+  }
+
+  const [name, position] = label.split("-");
   return {
     name,
     position: position ? (position as ComponentPosition) : undefined,

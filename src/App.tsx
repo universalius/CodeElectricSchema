@@ -19,6 +19,7 @@ import {
   readStored,
   saveStored,
 } from "./helpers/storage";
+import { downloadCode, downloadSvg } from "./helpers/downloadFileHelpers";
 import { EditorView, type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import {
   selectComponentConnections,
@@ -46,14 +47,6 @@ const INITIAL_CONNECTIONS = [
   "C1-2 > LED1-1;",
   "LED1-2 > Switch1-1;",
 ].join("\n");
-
-function buildDownloadFileName(): string {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, "0");
-  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  const time = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
-  return `scheme-${date}-${time}.txt`;
-}
 
 function buildSchemeModel(
   componentsText: string,
@@ -289,26 +282,6 @@ function App() {
     renderScheme(componentsText, connectionsText, checked);
   };
 
-  const handleDownload = () => {
-    const content = [
-      "Components:",
-      componentsText.trimEnd(),
-      "",
-      "Connections:",
-      connectionsText.trimEnd(),
-    ].join("\n");
-
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = buildDownloadFileName();
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <div className="editor-shell">
       <ComponentsEditor
@@ -331,8 +304,18 @@ function App() {
             />
             Show component ids
           </label>
-          <button type="button" onClick={handleDownload}>
+          <button
+            type="button"
+            onClick={() => downloadCode(componentsText, connectionsText)}
+          >
             Download code
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadSvg(svgMarkup)}
+            disabled={!svgMarkup}
+          >
+            Download SVG
           </button>
         </div>
 
