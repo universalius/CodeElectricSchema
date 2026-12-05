@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ReactElement } from "react";
+import type { ChangeEvent, ReactElement } from "react";
 import "./App.css";
 import {
   SvgViewer1,
@@ -19,7 +19,11 @@ import {
   readStored,
   saveStored,
 } from "./helpers/storage";
-import { downloadCode, downloadSvg } from "./helpers/downloadFileHelpers";
+import {
+  downloadCode,
+  downloadSvg,
+  parseSchemeCodeFile,
+} from "./helpers/downloadFileHelpers";
 import { EditorView, type ReactCodeMirrorRef } from "@uiw/react-codemirror";
 import {
   selectComponentConnections,
@@ -94,6 +98,7 @@ function App() {
   const viewerRef = useRef<SvgViewerHandle | null>(null);
   const componentsEditorRef = useRef<ReactCodeMirrorRef>(null);
   const connectionsEditorRef = useRef<ReactCodeMirrorRef>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const svgSelectedComponentRef = useRef<string | null>(null);
   const [viewportSize, setViewportSize] = useState({
     width: 1000,
@@ -264,6 +269,34 @@ function App() {
     renderScheme(componentsText, connectionsText, showCompIdInsteadLabel);
   };
 
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    try {
+      const content = await file.text();
+      const { components, connections } = parseSchemeCodeFile(content);
+
+      setComponentsText(components);
+      setConnectionsText(connections);
+      saveStored(COMPONENTS_STORAGE_KEY, components);
+      saveStored(CONNECTIONS_STORAGE_KEY, connections);
+      setSelectedComponentId(null);
+      setSelectedConnection({ from: null, to: null });
+      renderScheme(components, connections, showCompIdInsteadLabel);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      event.target.value = "";
+    }
+  };
+
   // Apply on Ctrl+S / Cmd+S.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -317,6 +350,16 @@ function App() {
           >
             Download SVG
           </button>
+          <button type="button" onClick={handleUploadClick}>
+            Upload code
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".txt,text/plain"
+            onChange={handleFileChange}
+            style={{ display: "none" }}
+          />
         </div>
 
         {error && <p className="editor-error">{error}</p>}

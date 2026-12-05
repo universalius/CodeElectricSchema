@@ -18,19 +18,49 @@ function triggerDownload(content: string, fileName: string, type: string): void 
   URL.revokeObjectURL(url);
 }
 
+const COMPONENTS_HEADER = "Components:";
+const CONNECTIONS_HEADER = "Connections:";
+
+export interface ParsedSchemeCode {
+  components: string;
+  connections: string;
+}
+
 export function downloadCode(
   componentsText: string,
   connectionsText: string,
 ): void {
   const content = [
-    "Components:",
+    COMPONENTS_HEADER,
     componentsText.trimEnd(),
     "",
-    "Connections:",
+    CONNECTIONS_HEADER,
     connectionsText.trimEnd(),
   ].join("\n");
 
   triggerDownload(content, buildDownloadFileName("txt"), "text/plain;charset=utf-8");
+}
+
+export function parseSchemeCodeFile(content: string): ParsedSchemeCode {
+  const normalized = content.replace(/\r\n?/g, "\n");
+
+  const componentsIndex = normalized.indexOf(COMPONENTS_HEADER);
+  const connectionsIndex = normalized.indexOf(CONNECTIONS_HEADER);
+
+  if (componentsIndex === -1 || connectionsIndex === -1) {
+    throw new Error(
+      'Unrecognized file format. Expected "Components:" and "Connections:" sections.',
+    );
+  }
+
+  const components = normalized
+    .slice(componentsIndex + COMPONENTS_HEADER.length, connectionsIndex)
+    .trim();
+  const connections = normalized
+    .slice(connectionsIndex + CONNECTIONS_HEADER.length)
+    .trim();
+
+  return { components, connections };
 }
 
 export function downloadSvg(svgMarkup: string): void {
