@@ -61,6 +61,38 @@ export const showFixForNotOrtogonalConnectionLines = (
     const lines = container.querySelectorAll<SVGLineElement>(
       `[data-connection-from="${from}"][data-connection-to="${to}"] line:not([stroke="transparent"])`,
     );
+
+    const existingGroup = container.querySelector<SVGRectElement>(
+      `[data-not-ortogonal-connection="true"]`,
+    );
+    if (existingGroup) {
+      existingGroup.remove();
+    }
+
+    if (lines.length === 1) {
+      const line = lines[0];
+      const size = {
+        width: getLineLength(line, "x"),
+        height: getLineLength(line, "y"),
+      };
+
+      if (size.width !== 0 && size.height !== 0) {
+        const lineCoords = getLineCoordinates(line);
+        const point = {
+          x: Math.min(lineCoords.point1.x, lineCoords.point2.x),
+          y: Math.min(lineCoords.point1.y, lineCoords.point2.y),
+        };
+
+        const notOrtogonalConnectionGroup = createNotOrtogonalConnectionGroup(
+          point,
+          { width: Math.abs(size.width), height: Math.abs(size.height) },
+        );
+        line.parentElement?.insertBefore(notOrtogonalConnectionGroup, line);
+      }
+
+      return;
+    }
+
     if (lines.length > 1) {
       const lastLine = lines[lines.length - 1];
       const beforeLastLine = lines[lines.length - 2];
@@ -75,12 +107,6 @@ export const showFixForNotOrtogonalConnectionLines = (
         height: getLineLength(lastLine, "y"),
       };
 
-      const existingGroup = container.querySelector<SVGRectElement>(
-        `[data-not-ortogonal-connection="true"]`,
-      );
-      if (existingGroup) {
-        existingGroup.remove();
-      }
       if (!areLinesPerpendicular(size1, size2)) {
         const line1Coords = getLineCoordinates(beforeLastLine);
         const line2Coords = getLineCoordinates(lastLine);
@@ -91,58 +117,17 @@ export const showFixForNotOrtogonalConnectionLines = (
         const horSize = Math.abs(size2.width);
         const vertSize = Math.abs(size2.height);
 
-        const notOrtogonalConnectionGroup = document.createElementNS(
-          SVG_NS,
-          "g",
+        const notOrtogonalConnectionGroup = createNotOrtogonalConnectionGroup(
+          point,
+          { width: horSize, height: vertSize },
         );
-        notOrtogonalConnectionGroup.setAttribute(
-          "data-not-ortogonal-connection",
-          "true",
-        );
-
-        const rect = createRect(point, {
-          width: horSize,
-          height: vertSize,
-        });
-        rect.setAttribute("stroke", "red");
-        rect.setAttribute("stroke-dasharray", "5 5");
-
-        const horText = createText(
-          {
-            x: point.x + horSize / 2,
-            y: point.y + 4,
-          },
-          horSize.toString(),
-          {
-            fontSize: "12px",
-            textAnchor: "middle",
-            dominantBaseline: "hanging",
-          },
-        );
-        horText.setAttribute("fill", "red");
-
-        const vertText = createText(
-          {
-            x: point.x + 4,
-            y: point.y + vertSize / 2,
-          },
-          vertSize.toString(),
-          {
-            fontSize: "12px",
-            textAnchor: "start",
-            dominantBaseline: "central",
-          },
-        );
-        vertText.setAttribute("fill", "red");
-
-        notOrtogonalConnectionGroup.appendChild(rect);
-        notOrtogonalConnectionGroup.appendChild(horText);
-        notOrtogonalConnectionGroup.appendChild(vertText);
         beforeLastLine.parentElement?.insertBefore(
           notOrtogonalConnectionGroup,
           beforeLastLine,
         );
       }
+
+      return;
     }
   }
 };
@@ -178,4 +163,54 @@ const getLineCoordinates = (
       y: parseFloat(line.getAttribute("y2") || "0"),
     },
   };
+};
+
+const createNotOrtogonalConnectionGroup = (
+  point: Point,
+  size: Size,
+): SVGGElement => {
+  const notOrtogonalConnectionGroup = document.createElementNS(SVG_NS, "g");
+  notOrtogonalConnectionGroup.setAttribute(
+    "data-not-ortogonal-connection",
+    "true",
+  );
+
+  const { width, height } = size;
+  const rect = createRect(point, size);
+  rect.setAttribute("stroke", "red");
+  rect.setAttribute("stroke-dasharray", "5 5");
+
+  const horText = createText(
+    {
+      x: point.x + width / 2,
+      y: point.y + 4,
+    },
+    width.toString(),
+    {
+      fontSize: "12px",
+      textAnchor: "middle",
+      dominantBaseline: "hanging",
+    },
+  );
+  horText.setAttribute("fill", "red");
+
+  const vertText = createText(
+    {
+      x: point.x + 4,
+      y: point.y + height / 2,
+    },
+    height.toString(),
+    {
+      fontSize: "12px",
+      textAnchor: "start",
+      dominantBaseline: "central",
+    },
+  );
+  vertText.setAttribute("fill", "red");
+
+  notOrtogonalConnectionGroup.appendChild(rect);
+  notOrtogonalConnectionGroup.appendChild(horText);
+  notOrtogonalConnectionGroup.appendChild(vertText);
+
+  return notOrtogonalConnectionGroup;
 };
